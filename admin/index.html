@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#0d2f35">
   <title>AZO Studio — Administração</title>
-  <link rel="stylesheet" href="admin.css?v=20261127-order">
+  <link rel="stylesheet" href="admin.css?v=20261223">
   <style>
   [hidden]{display:none!important}
   .project-registration-progress{padding:16px;border:1px solid #d7ddd9;border-radius:16px;background:#f7f9f8;display:grid;gap:12px;color:#0d2f35}
@@ -79,7 +79,7 @@
         </div>
         <div class="stat-grid" id="dashboard-stats">
           <article class="stat-card"><span>Páginas gerenciáveis</span><strong id="stat-pages">8</strong><small>textos e títulos</small></article>
-          <article class="stat-card"><span>Imagens catalogadas</span><strong id="stat-images">87</strong><small>incluindo galerias</small></article>
+          <article class="stat-card"><span>Imagens catalogadas</span><strong id="stat-images">99</strong><small>incluindo galerias</small></article>
           <article class="stat-card"><span>Projetos extras</span><strong id="stat-projects">—</strong><small>criados pelo painel</small></article>
           <article class="stat-card"><span>Trocas no Storage</span><strong id="stat-replacements">—</strong><small>arquivos substituídos</small></article>
         </div>
@@ -103,8 +103,13 @@
       <div class="view" id="view-images">
         <div class="toolbar panel slim">
           <div class="search-box"><span>⌕</span><input id="image-search" type="search" placeholder="Buscar arquivo, projeto ou imagem..."></div>
-          <button class="btn btn-primary" id="add-project-photos" type="button">+ Adicionar fotos</button><div class="filter-pills"><button class="active" data-image-filter="all">Todas</button><button data-image-filter="main">Site</button><button data-image-filter="projects">Projetos</button><button data-image-filter="replaced">Alteradas</button><button data-image-filter="hidden">Excluídas</button></div>
+          <button class="btn btn-primary" id="add-project-photos" type="button">+ Adicionar fotos</button><div class="filter-pills"><button class="active" data-image-filter="all">Todas</button><button data-image-filter="home">Abertura</button><button data-image-filter="main">Site</button><button data-image-filter="projects">Projetos</button><button data-image-filter="replaced">Alteradas</button><button data-image-filter="hidden">Excluídas</button></div>
         </div>
+        <div id="home-photo-tools" class="notice" hidden>
+          <div><b id="home-photo-count"></b><br>Use as setas para ordenar. No editor visual, clique na foto para ajustar o enquadramento de cada tela.</div>
+          <button type="button" class="btn btn-primary" data-add-home>+ Adicionar fotos à abertura</button>
+        </div>
+        <input id="home-photo-files" type="file" accept="image/*" multiple hidden>
         <div class="notice"><b>Biblioteca completa.</b> Esta tela inclui também as imagens das galerias que não ficam visíveis no HTML até a galeria ser aberta.</div>
         <div class="asset-grid" id="asset-grid"></div>
       </div>
@@ -170,10 +175,10 @@
   </dialog>
   <input type="file" id="asset-file-input" accept="image/*" hidden>
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
-  <script type="module" src="friendly-ui.js?v=20261124-photos"></script>
-  <script type="module" src="admin.js?v=20261127-order"></script>
+  <script type="module" src="friendly-ui.js?v=20261223"></script>
+  <script type="module" src="admin.js?v=20261223"></script>
   <script type="module" src="existing-projects.js?v=20261127-order"></script>
   <script type="module" src="project-order.js?v=20261127-order"></script>
-  <script type="module" src="visual-editor.js?v=20261125-team"></script>
+  <script type="module" src="visual-editor.js?v=20261223"></script>
 </body>
 </html>

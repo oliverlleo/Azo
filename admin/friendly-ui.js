@@ -19,8 +19,9 @@ const PAGE_NAMES = {
 
 const IMAGE_LABELS = {
   'assets/images/logo-azo.png': ['Logo da AZO', 'Aparece no cabeçalho e no rodapé do site'],
-  'assets/images/hero.webp': ['Imagem de fundo do topo da página inicial', 'Versão para computador'],
-  'assets/images/hero-sm.webp': ['Imagem de fundo do topo da página inicial', 'Versão para celular'],
+  'assets/images/hero.webp': ['Imagem da página de contato', 'Versão para computador'],
+  'assets/images/hero-sm.webp': ['Imagem da página de contato', 'Versão para celular'],
+  'assets/images/home/architecture.jpg': ['Projeto arquitetônico', 'Seção Serviços da página inicial'],
   'assets/images/about.webp': ['Imagem da seção “Sobre a AZO”', 'Versão para computador'],
   'assets/images/about-sm.webp': ['Imagem da seção “Sobre a AZO”', 'Versão para celular'],
   'assets/images/project-feature.webp': ['Imagem de destaque da página Projetos', 'Versão para computador'],
@@ -131,7 +132,9 @@ function makeImagesFriendly() {
   $$('#asset-grid .asset-card').forEach(card => {
     const path = card.dataset.asset || $('.asset-info small', card)?.title || '';
     if (!path) return;
-    const [title, description] = imageInfo(path);
+    const [title, description] = path.startsWith('assets/images/home/hero-')
+      ? [$('.asset-info strong',card).textContent, 'Abertura da página inicial']
+      : imageInfo(path);
     const strong = $('.asset-info strong', card);
     const small = $('.asset-info small', card);
     setText(strong, title);
@@ -147,7 +150,7 @@ function simplifyStaticInterface() {
   const search = $('#image-search');
   if (search && search.placeholder !== 'Buscar imagem, serviço ou projeto...') search.placeholder = 'Buscar imagem, serviço ou projeto...';
 
-  setHtml($('#view-images .notice'), '<b>Todas as imagens do site.</b> Troque as imagens ou use “Excluir imagem” nas fotos dos projetos. A exclusão vale para computador e celular; as fotos excluídas podem ser mostradas novamente.');
+  setHtml($('#view-images .notice:not(#home-photo-tools)'), '<b>Todas as imagens do site.</b> Use o filtro “Abertura” para organizar as fotos da página inicial. A exclusão de fotos dos projetos vale para computador e celular.');
   setHtml($('#view-content .notice'), '<b>Escolha a página e altere os textos.</b> Cada campo informa em linguagem simples onde aquele texto aparece no site. Depois clique em “Salvar alterações”.');
   setText($('#view-dashboard .hero-panel p:last-child'), 'Altere textos, títulos, imagens e projetos sem mexer em código. O que for salvo aqui passa a ser usado pelo site.');
   setText($('.login-copy > p:last-child'), 'Entre com seu e-mail e senha para alterar textos, imagens e projetos do site.');

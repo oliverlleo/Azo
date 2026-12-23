@@ -168,8 +168,10 @@ heroSlides.forEach((slide,k)=>{slide.classList.toggle('active',k===heroIdx);slid
 heroDots.forEach((d,k)=>d.classList.toggle('active',k===heroIdx));
 warmHeroImages();
 addEventListener('azo:cms-ready',warmHeroImages,{once:true});
-restartHero();
-bindAutoplayPause($('.hero'),()=>clearInterval(heroTimer),restartHero);
+if(heroSlides.length){
+ restartHero();
+ bindAutoplayPause($('.hero'),()=>clearInterval(heroTimer),restartHero);
+}
 
 // Service stage autonomous + interactive
 const tabs=$$('.service-tab'), scenes=$$('.service-scene'); let sIdx=0,sTimer; const sProg=$('.service-progress');
@@ -241,7 +243,7 @@ import('./project-overrides.js?v=20261127-order').catch(error=>{
  console.warn('[AZO] Galerias indisponíveis.',error);
 });
 // CMS is loaded only as a data layer. There is intentionally no public link to /admin/.
-import('./cms.js?v=20261127-order').catch(error=>{
+import('./cms.js?v=20261223').catch(error=>{
  console.warn('[AZO CMS] runtime indisponível; site estático mantido.',error);
  if($('.project-portfolio'))import('./project-portfolio.js').then(({setPortfolioProjects})=>setPortfolioProjects('custom',null));
  document.documentElement.dataset.cmsReady='failed';

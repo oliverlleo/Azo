@@ -37,15 +37,31 @@ function textKey(node,docu){
 }
 function hrefKey(a,docu){return `attr:${pathOf(a,docu.body)}::href`;}
 function projectManaged(el){return Boolean(el?.closest('.project-info__name,.project-info__meta,.portfolio-card[data-gallery] h3,.portfolio-card[data-gallery] .portfolio-card__text div span,[data-cms-project] h3,[data-cms-project] .portfolio-card__text div span'));}
+function editableNode(node,docu,x,y){
+ if(node?.nodeType!==3 || !node.nodeValue.trim())return null;
+ const parent=node.parentElement;
+ if(parent?.closest('.hero')){
+  // O navegador pode apontar para o texto mais próximo mesmo clicando no fundo.
+  const range=docu.createRange();
+  range.selectNodeContents(node);
+  if(![...range.getClientRects()].some(r=>x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom))return null;
+  const copy=parent.closest('.ticker-loop[aria-hidden]');
+  if(copy&&parent.tagName==='SPAN'){
+   const column=[...copy.children].indexOf(parent);
+   return docu.querySelector('.ticker-loop').children[column]?.firstChild||null;
+  }
+ }
+ return parent?.closest('[data-cms-ignore]')?null:node;
+}
 function textNodeAt(docu,x,y){
  try{
   if(typeof docu.caretPositionFromPoint==='function'){
    const pos=docu.caretPositionFromPoint(x,y),n=pos?.offsetNode;
-   if(n?.nodeType===3&&n.nodeValue?.trim())return n;
+   if(n?.nodeType===3&&n.nodeValue?.trim())return editableNode(n,docu,x,y);
   }
   if(typeof docu.caretRangeFromPoint==='function'){
    const range=docu.caretRangeFromPoint(x,y),n=range?.startContainer;
-   if(n?.nodeType===3&&n.nodeValue?.trim())return n;
+   if(n?.nodeType===3&&n.nodeValue?.trim())return editableNode(n,docu,x,y);
   }
  }catch(_){ }
  return null;
@@ -58,7 +74,7 @@ function textsInBlock(node){
  const root=blockRoot(node);if(!root)return[node];
  const docu=root.ownerDocument,NF=docu.defaultView.NodeFilter;
  const w=docu.createTreeWalker(root,NF.SHOW_TEXT,{acceptNode(n){
-  if(!n.nodeValue?.trim()||n.parentElement?.closest('svg,script,style,noscript,.loader,.page-transition'))return NF.FILTER_REJECT;
+  if(!n.nodeValue?.trim()||n.parentElement?.closest('svg,script,style,noscript,.loader,.page-transition,[data-cms-ignore]'))return NF.FILTER_REJECT;
   return NF.FILTER_ACCEPT;
  }});
  const out=[];let n;while((n=w.nextNode()))out.push(n);
