@@ -26,3 +26,9 @@
 .project-order-actions button{width:32px;height:32px}
 .project-order-dialog :is(.btn,.icon-button):disabled{opacity:.45;cursor:default;transform:none}
 .project-order-dialog footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+#home-photo-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#home-photo-tools:not([hidden]) + input + .notice{display:none}
+.home-order{display:flex;flex:1 0 100%;gap:7px}
+.home-order [disabled]{opacity:.4;cursor:default}
+.home-order [aria-label]{font-size:1rem}
+#ve3-side [data-add-home]{margin:10px 0}

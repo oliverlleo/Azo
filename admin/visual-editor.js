@@ -7,8 +7,8 @@ import './auth-ui-stability.js?v=20260810-0723';
 // inclusive imagens ocultas de carrosséis. Quando o clique é exatamente sobre texto,
 // a edição de texto tem prioridade sobre imagens de fundo.
 import './visual-editor-v3.js?v=20261125-team';
-import './visual-editor-v3-precision.js?v=20261125-team';
-import './visual-editor-text-precision.js?v=20261125-responsive';
+import './visual-editor-v3-precision.js?v=20261223';
+import './visual-editor-text-precision.js?v=20261223';
 import './visual-editor-scrollbar-fix.js?v=20260812-1321';
 
 // Carrega a página do site como HTML dentro da prévia. Isso evita iframe branco

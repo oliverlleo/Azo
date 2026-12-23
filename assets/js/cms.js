@@ -8,6 +8,8 @@ import { normalizePageId, applyPageOverrides, normalizeAssetPath } from './cms-c
 import { imagePositionKey, applyImagePositionItems, ensurePositionStyle } from './image-position.mjs';
 
 const assetMap = new Map();
+const homeGallery = document.querySelector('[data-home-gallery]');
+let galleryItems = [];
 const pageId = document.documentElement.dataset.azoPreviewPage || normalizePageId(location.pathname);
 let positionItems=null,teamItems=[];
 // Mark the original team photo before asset replacement changes its URL.
@@ -103,7 +105,7 @@ function watchImages() {
 
 async function loadAssets() {
   const snap = await getDocs(collection(db, 'assets'));
-  if (gateTimedOut) return;
+  if (gateTimedOut && !homeGallery) return;
   snap.forEach(item => {
     const data = item.data();
     if (data?.path && data?.url) assetMap.set(data.path, data);
@@ -117,7 +119,8 @@ async function loadPage() {
   const items=Array.isArray(data.items)?data.items:[];
   teamItems=items.filter(i=>i.type==='image-hotspot');
   positionItems=items.filter(i=>i.type==='image-position');
-  if(!gateTimedOut)applyPageOverrides(document,items);
+  if(homeGallery) galleryItems=items.filter(i=>i.key==='home-gallery');
+  if(!gateTimedOut || homeGallery)applyPageOverrides(document,items);
   document.querySelectorAll('img').forEach(applyManagedPosition);
 }
 
@@ -265,7 +268,13 @@ window.AZO_CMS = { assetMap, resolveAsset, canonicalAsset,
   try {
     watchImages();
     // Start project reads independently; the first-paint timeout must never discard published projects.
-    await Promise.all([loadAssets(), loadPage(), loadProjects().catch(error=>{
+    const pageReady = Promise.all([loadAssets(), loadPage()]).then(()=>{
+      if(homeGallery) {
+        window.AZO_CMS.galleryItems = galleryItems;
+        window.dispatchEvent(new Event('azo:gallery-ready'));
+      }
+    });
+    await Promise.all([pageReady, loadProjects().catch(error=>{
       setPortfolioProjects('custom',null);
       throw error;
     })]);

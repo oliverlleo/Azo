@@ -29,6 +29,7 @@ import {
   deleteObject
 } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js';
 import { scanDocument, assetDocId } from '../assets/js/cms-core.js';
+import {galleryState,editGallery,isGalleryPhoto,isExtra} from '../assets/js/home-gallery.mjs';
 import { PROJECT_KEYS, projectPhotoPath, isAddedPhoto } from '../assets/js/project-photo-visibility.mjs';
 import { readProjectPhotoVisibility, setProjectPhotoHidden, addProjectPhoto, requirePhotoAdmin } from '../assets/js/project-photo-store.js';
 
@@ -305,7 +306,8 @@ $('#save-content').addEventListener('click', async () => {
     const refDoc = doc(db, 'sitePages', page.id);
     const existingSnap = await getDoc(refDoc);
     const existingItems = existingSnap.exists() && Array.isArray(existingSnap.data().items) ? existingSnap.data().items : [];
-    const preserved = existingItems.filter(item => item.type !== 'text' && item.type !== 'head');
+    const editable = new Set(state.contentItems.map(item => item.key));
+    const preserved = existingItems.filter(item => !editable.has(item.key));
     const changed = state.contentItems
       .filter(item => item.value !== item.original)
       .map(item => ({ key: item.key, type: item.type, value: item.value }));
@@ -316,6 +318,7 @@ $('#save-content').addEventListener('click', async () => {
       updatedBy: state.user.uid
     }, { merge: true });
     $$('.content-card').forEach((card, index) => card.classList.toggle('changed', state.contentItems[index]?.value !== state.contentItems[index]?.original));
+    if (page.id==='index') homeChanged();
     toast(`Conteúdo de ${page.label} salvo.`);
   } catch (error) {
     toast(error.message || 'Não foi possível salvar.', 'error');
@@ -333,7 +336,9 @@ async function ensureImageData() {
     state.assetManifest = data.assets || [];
     $('#stat-images').textContent = data.count || state.assetManifest.length;
   }
-  const [snap, visibility] = await Promise.all([getDocs(collection(db, 'assets')), readProjectPhotoVisibility()]);
+  const [snap, visibility, page] = await Promise.all([
+    getDocs(collection(db, 'assets')), readProjectPhotoVisibility(), getDoc(doc(db,'sitePages','index'))
+  ]);
   state.hiddenProjectPhotos = visibility.hidden;
   state.addedProjectPhotos = visibility.additions;
   state.assetOverrides = new Map();
@@ -341,21 +346,129 @@ async function ensureImageData() {
     const data = item.data();
     if (data?.path) state.assetOverrides.set(data.path, { id: item.id, ...data });
   });
+  state.home = galleryState(state.assetManifest,state.assetOverrides,page.data()?.items);
+  $('#stat-images').textContent = state.assetManifest.length + state.home.order.filter(isExtra).length;
 }
+
+// O iframe permanece montado ao trocar de aba. Recarregar só quando o usuário
+// voltar à página inicial no editor, sem interromper a biblioteca de fotos.
+let refreshHome=false;
+function homeChanged(){
+  if ($('#ve3-page')?.value!=='index') return;
+  refreshHome=true;
+  if ($('#view-visual-v3.active')) refreshHomePreview();
+}
+function refreshHomePreview(){
+  if (!refreshHome || $('#ve3-page')?.value!=='index') return;
+  refreshHome=false;
+  $('#ve3-reload')?.click();
+}
+document.addEventListener('click',e=>{
+  if (e.target.closest('#ve3-nav,[data-ve3-open]')) queueMicrotask(refreshHomePreview);
+});
+
+function homePhotoControls(path) {
+  const {order,hidden,visible} = state.home;
+  const i = order.indexOf(path);
+  const off = hidden.has(path);
+  return `<div class="home-order">
+    <button type="button" class="btn btn-ghost" data-gallery-action="prev" aria-label="Mover foto para antes" ${i===0?'disabled':''}>←</button>
+    <button type="button" class="btn btn-ghost" data-gallery-action="next" aria-label="Mover foto para depois" ${i===order.length-1?'disabled':''}>→</button>
+    <button type="button" class="btn ${off?'btn-primary':'btn-ghost'}" data-gallery-action="${off?'show':'hide'}"
+      ${!off && visible.length===1?'disabled':''}>${off?'Mostrar':'Ocultar'}</button>
+  </div>`;
+}
+
+async function updateGallery(button) {
+  if (!state.user || !state.admin || state.savingGallery) return;
+  state.savingGallery=true;
+  button.disabled=true;
+  try {
+    const target=doc(db,'sitePages','index');
+    const current=await getDoc(target);
+    const items=current.data()?.items ?? [];
+    const gallery=galleryState(state.assetManifest,state.assetOverrides,items);
+    const path=button.closest('[data-asset]').dataset.asset;
+    const next=editGallery(items,gallery,path,button.dataset.galleryAction);
+    await setDoc(target,{page:'index',items:next,updatedAt:serverTimestamp(),updatedBy:state.user.uid},{merge:true});
+    state.home=galleryState(state.assetManifest,state.assetOverrides,next);
+    homeChanged();
+    renderAssets();
+    toast('Abertura atualizada.');
+  } catch(error) {
+    toast(error.message || 'Não foi possível atualizar a abertura.','error');
+  } finally {
+    state.savingGallery=false;
+    button.disabled=false;
+  }
+}
+
+// O painel completo e o seletor do editor visual compartilham o mesmo upload.
+const homeFiles = $('#home-photo-files');
+document.addEventListener('click',event=>{
+  if (!event.target.closest('[data-add-home]') || !state.user || !state.admin || state.addingHome) return;
+  homeFiles.value='';
+  homeFiles.click();
+});
+homeFiles.addEventListener('change',async ()=>{
+  const files = [...homeFiles.files];
+  if (!files.length || !state.user || !state.admin || state.addingHome) return;
+  if (files.some(f=>!f.type.startsWith('image/') || f.size>30*1024*1024)) {
+    return toast('Escolha imagens com até 30 MB cada.','error');
+  }
+  state.addingHome=true;
+  const buttons = $$('[data-add-home]');
+  const labels = buttons.map(b=>b.textContent);
+  let count=0;
+  try {
+    for (const file of files) {
+      buttons.forEach(b=>{b.disabled=true;b.textContent='Enviando '+(count+1)+' de '+files.length});
+      const id = Date.now()+'-'+crypto.randomUUID();
+      const path = 'assets/images/home/hero-extra-'+id+'.webp';
+      const uploaded=await uploadFile(file,'site/assets/home/'+id+'-'+safeStorageSegment(file.name));
+      await setDoc(doc(db,'assets',assetDocId(path)),{
+        path,...uploaded,updatedAt:serverTimestamp(),updatedBy:state.user.uid
+      });
+      count++;
+    }
+    toast(count===1?'Foto adicionada à abertura.':count+' fotos adicionadas à abertura.');
+  } catch(error) {
+    toast(count+' de '+files.length+' fotos adicionadas. '+error.message,'error');
+  } finally {
+    state.addingHome=false;
+    buttons.forEach((b,i)=>{b.disabled=false;b.textContent=labels[i]});
+    if (count && $('#view-images').classList.contains('active')) {
+      $('#image-search').value=state.imageSearch='';
+      await loadImages();
+    }
+    if (count) homeChanged();
+  }
+});
 
 function imageCategory(path) {
   return path.includes('/projects/') ? 'projects' : 'main';
 }
 
 function imageLabel(path) {
+  if (isGalleryPhoto(path)) {
+    const number = state.home?.order.indexOf(path) + 1;
+    return 'Abertura · Foto ' + String(number).padStart(2,'0');
+  }
+  if (path==='assets/images/home/architecture.jpg') return 'Serviços · Projeto arquitetônico';
   return path.split('/').pop() || path;
 }
 
 function renderAssets() {
   const root = $('#asset-grid');
+  if (!state.home) return;
+  const homeFilter = state.imageFilter === 'home';
+  $('#add-project-photos').hidden = homeFilter;
+  $('#home-photo-tools').hidden = !homeFilter;
+  $('#home-photo-count').textContent = state.home.visible.length + ' em exibição de ' + state.home.order.length + ' fotos';
   const search = state.imageSearch.toLowerCase();
-  let paths = [...state.assetManifest,...state.addedProjectPhotos.keys()].filter(path => {
-    if (search && !path.toLowerCase().includes(search)) return false;
+  const paths = [...state.home.order,...state.assetManifest.filter(p=>!isGalleryPhoto(p)),...state.addedProjectPhotos.keys()].filter(path => {
+    if (search && !(imageLabel(path)+' '+path).toLowerCase().includes(search)) return false;
+    if (homeFilter) return isGalleryPhoto(path);
     if (state.imageFilter === 'hidden') return state.hiddenProjectPhotos.has(projectPhotoPath(path));
     if (state.imageFilter === 'replaced') return state.assetOverrides.has(path);
     if (state.imageFilter === 'projects') return imageCategory(path) === 'projects';
@@ -372,13 +485,16 @@ function renderAssets() {
     const src = added?.url || override?.url || `../${path}`;
     const photo = projectPhotoPath(path);
     const hidden = photo && state.hiddenProjectPhotos.has(photo);
+    const hiddenHome = state.home.hidden.has(path);
     return `<article class="asset-card ${override ? 'replaced' : ''} ${hidden ? 'asset-hidden' : ''}" data-asset="${escapeHtml(path)}">
       <div class="asset-preview"><img src="${escapeHtml(src)}" alt="${escapeHtml(imageLabel(path))}" loading="lazy"></div>
       <div class="asset-info"><strong title="${escapeHtml(imageLabel(path))}">${escapeHtml(imageLabel(path))}</strong><small title="${escapeHtml(path)}">${escapeHtml(path)}</small></div>
       ${hidden ? '<div class="asset-visibility-status">Excluída do site</div>' : ''}
+      ${hiddenHome ? '<div class="asset-visibility-status">Oculta na abertura</div>' : ''}
       <div class="asset-actions">
         ${added ? '' : `<button class="btn btn-ghost" data-replace-asset="${escapeHtml(path)}">Substituir</button>`}
-        ${override ? `<button class="btn btn-ghost" data-restore-asset="${escapeHtml(path)}">Restaurar</button>` : ''}
+      ${override && !isExtra(path) ? `<button class="btn btn-ghost" data-restore-asset="${escapeHtml(path)}">Restaurar</button>` : ''}
+      ${homeFilter ? homePhotoControls(path) : ''}
         ${photo ? hidden ? `<button class="btn btn-primary" data-show-photo="${escapeHtml(photo)}">Mostrar novamente</button>` : `<button class="btn btn-danger" data-delete-photo="${escapeHtml(photo)}">Excluir imagem</button>` : ''}
       </div>
     </article>`;
@@ -389,6 +505,7 @@ function renderAssets() {
     $('#asset-file-input').click();
   }));
   $$('[data-restore-asset]', root).forEach(button => button.addEventListener('click', () => restoreAsset(button.dataset.restoreAsset)));
+  $$('[data-gallery-action]',root).forEach(button=>button.addEventListener('click',()=>updateGallery(button)));
   $$('[data-delete-photo]', root).forEach(button => button.addEventListener('click', () => confirmPhotoDeletion(button.dataset.deletePhoto)));
   $$('[data-show-photo]', root).forEach(button => button.addEventListener('click', async () => {
     button.disabled = true;
@@ -564,6 +681,7 @@ $('#asset-file-input').addEventListener('change', async event => {
     if (previous?.storagePath && previous.storagePath !== uploaded.storagePath) deleteObject(ref(storage, previous.storagePath)).catch(() => {});
     await ensureImageData();
     renderAssets();
+    if (isGalleryPhoto(path)) homeChanged();
     toast(`${imageLabel(path)} substituída no Storage.`);
     setSync('Firebase conectado');
   } catch (error) {
@@ -581,6 +699,7 @@ async function restoreAsset(path) {
     if (override.storagePath) deleteObject(ref(storage, override.storagePath)).catch(() => {});
     state.assetOverrides.delete(path);
     renderAssets();
+    if (isGalleryPhoto(path)) homeChanged();
     toast('Imagem original restaurada.');
   } catch (error) {
     toast(error.message || 'Não foi possível restaurar a imagem.', 'error');
