@@ -40,7 +40,7 @@ function projectManaged(el){return Boolean(el?.closest('.project-info__name,.pro
 function editableNode(node,docu,x,y){
  if(node?.nodeType!==3 || !node.nodeValue.trim())return null;
  const parent=node.parentElement;
- if(parent?.closest('.hero')){
+ if(parent?.closest('.hero,.atlas-hero')){
   // O navegador pode apontar para o texto mais próximo mesmo clicando no fundo.
   const range=docu.createRange();
   range.selectNodeContents(node);
@@ -82,7 +82,7 @@ function textsInBlock(node){
 }
 function section(el){
  if(el?.closest('.site-header,.mobile-nav'))return'Menu principal';
- if(el?.closest('.hero,.inner-hero'))return'Topo da página';
+ if(el?.closest('.hero,.inner-hero,.atlas-hero'))return'Topo da página';
  if(el?.closest('.services'))return'Seção Serviços';
  if(el?.closest('.projects,.projects-grid'))return'Seção Projetos';
  if(el?.closest('.method'))return'Seção Como trabalhamos';
@@ -157,6 +157,25 @@ function badge(text,e){
  const b=$('#ve3-badge'),p=point(e);if(!b||!p)return;
  b.textContent=text;b.style.left=`${Math.max(8,Math.min(520,p.x+12))}px`;b.style.top=`${Math.max(48,p.y-34)}px`;b.style.display='block';
 }
+function portfolioTarget(d,p){
+ if(pageId()!=='projetos')return null;
+ return d.elementFromPoint(p.x,p.y)?.closest('[data-kind],[data-layout],[data-portfolio-key],.atlas-hero');
+}
+function showProject(key){
+ const selector='[data-portfolio-video="'+CSS.escape(key)+'"]';
+ const highlight=()=>{
+  const row=$(selector)?.closest('.project-row');
+  if(!row)return false;
+  row.scrollIntoView({block:'center'});
+  row.querySelector('button')?.focus({preventScroll:true});
+  return true;
+ };
+ $('[data-view="projects"]')?.click();
+ if(highlight())return;
+ const watch=new MutationObserver(()=>{if(highlight())watch.disconnect()});
+ watch.observe($('#view-projects'),{subtree:true,childList:true});
+ setTimeout(()=>watch.disconnect(),8000);
+}
 function onMove(e){
  if(!e.target.closest?.('#ve3-glass'))return;
  const d=frameDoc(),p=point(e);if(!d||!p)return;
@@ -165,6 +184,11 @@ function onMove(e){
   e.stopPropagation();e.stopImmediatePropagation();
   const count=textsInBlock(node).length;
   badge(count>1?`✎ Editar texto · ${count} textos neste bloco`:'✎ Editar texto',e);
+ }else{
+  const target=portfolioTarget(d,p);
+  if(!target)return;
+  e.stopImmediatePropagation();
+  badge(target.matches('.atlas-hero')?'Editar fundo do portfólio':target.dataset.portfolioKey?'Editar projeto':'Alterar visualização',e);
  }
 }
 function onClick(e){
@@ -174,6 +198,13 @@ function onClick(e){
  if(node?.parentElement&&!projectManaged(node.parentElement)){
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   openText(node);
+ }else{
+  const target=portfolioTarget(d,p);
+  if(!target)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(target.matches('.atlas-hero'))$('#portfolio-slides')?.click();
+  else if(target.dataset.portfolioKey)showProject(target.dataset.portfolioKey);
+  else target.click();
  }
 }
 // Capture on document runs before the glass' own image/group handler.

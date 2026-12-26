@@ -1,7 +1,7 @@
 import {auth,db,collection,getDocs} from '../assets/js/firebase-config.js';
 import {BUILTIN_PROJECTS,PORTFOLIO_SECTIONS,chooseCover,coverId,portfolioDetails,sortPortfolioProjects} from '../assets/js/project-cover.mjs';
 import {readPortfolioOrders,savePortfolioOrders} from '../assets/js/project-order-store.js';
-import {builtinCoverPhotos,customCoverPhotos,loadCoverContext} from './project-cover-editor.js?v=20261127-order';
+import {builtinCoverPhotos,customCoverPhotos,loadCoverContext} from './project-cover-editor.js?v=20261226';
 
 const dialog=document.querySelector('#project-order-dialog');
 const form=dialog.querySelector('form');
@@ -68,7 +68,8 @@ function renderOrder(focusId,moveDirection){
     const name=document.createElement('strong');
     name.textContent=title;
     const placement=document.createElement('small');
-    placement.textContent=index<2?'Destaque lado a lado':index===2?'Destaque panorâmico':'Carrossel';
+    const wide=index%5===2 || (index===ids.length-1 && [0,3].includes(index%5));
+    placement.textContent=wide?'Panorâmica':'Lado a lado';
     info.append(name,placement);
     const actions=document.createElement('div');
     actions.className='project-order-actions';

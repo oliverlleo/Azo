@@ -2,7 +2,7 @@ import {validPosition} from './image-position.mjs';
 
 // Independent portfolio records preserve gallery order and project data.
 export const COVER_PREFIX='azo-project-cover-';
-export const COVER_RATIOS={featured:1.9,wide:2.65,carousel:1.45};
+export const COVER_RATIOS={featured:1.72,wide:2.6,carousel:1.45,list:1.7};
 export const PORTFOLIO_SECTIONS=['exteriores','interiores'];
 export const BUILTIN_PROJECTS=[
  {key:'AS',title:'Casa AS',category:'Arquitetura residencial',order:10},

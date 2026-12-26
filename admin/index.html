@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#0d2f35">
   <title>AZO Studio — Administração</title>
   <link rel="stylesheet" href="admin.css?v=20261223">
+  <link rel="stylesheet" href="portfolio-media.css?v=20261226">
   <style>
   [hidden]{display:none!important}
   .project-registration-progress{padding:16px;border:1px solid #d7ddd9;border-radius:16px;background:#f7f9f8;display:grid;gap:12px;color:#0d2f35}
@@ -115,7 +116,7 @@
       </div>
 
       <div class="view" id="view-projects">
-        <div class="toolbar panel slim project-toolbar"><div class="toolbar-spacer"></div><button class="btn btn-ghost" type="button" id="open-project-order">Ordenar projetos</button><button class="btn btn-primary" id="new-project">+ Novo projeto</button></div>
+        <div class="toolbar panel slim project-toolbar"><button class="btn btn-ghost" type="button" id="portfolio-slides">Fundo do portfólio</button><div class="toolbar-spacer"></div><button class="btn btn-ghost" type="button" id="open-project-order">Ordenar projetos</button><button class="btn btn-primary" id="new-project">+ Novo projeto</button></div>
         <div class="project-list" id="project-list"></div>
       </div>
 
@@ -176,9 +177,10 @@
   <input type="file" id="asset-file-input" accept="image/*" hidden>
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script type="module" src="friendly-ui.js?v=20261223"></script>
-  <script type="module" src="admin.js?v=20261223"></script>
-  <script type="module" src="existing-projects.js?v=20261127-order"></script>
-  <script type="module" src="project-order.js?v=20261127-order"></script>
-  <script type="module" src="visual-editor.js?v=20261223"></script>
+  <script type="module" src="admin.js?v=20261226"></script>
+  <script type="module" src="existing-projects.js?v=20261226"></script>
+  <script type="module" src="portfolio-media.js?v=20261226"></script>
+  <script type="module" src="project-order.js?v=20261226"></script>
+  <script type="module" src="visual-editor.js?v=20261226"></script>
 </body>
 </html>

@@ -1,8 +1,9 @@
+import {removeProjectVideo} from './portfolio-save.js';
 import {registerProject,completedImages} from './project-registration.mjs?v=20261126-resume';
 import {saveQueue,loadQueue,removeQueue,listQueues} from './project-registration-local.js?v=20261126-resume';
 import {prepareImageUpload} from '../assets/js/image-upload.js?v=20261126-resume';
 import {supabase,supabaseConfig} from '../assets/js/firebase-config.js';
-import {openCoverEditor,customCoverPhotos} from './project-cover-editor.js?v=20261127-order';
+import {openCoverEditor,customCoverPhotos} from './project-cover-editor.js?v=20261226';
 import {readProjectPresentation} from '../assets/js/project-cover-store.js';
 import {coverId,chooseCover,portfolioDetails} from '../assets/js/project-cover.mjs';
 let customCovers=new Map();
@@ -734,7 +735,7 @@ function renderProjects() {
     return `<article class="project-row">
       <div class="project-thumb">${cover ? `<img src="${escapeHtml(cover)}" alt="">` : ''}</div>
       <div class="project-meta"><h3>${escapeHtml(project.title || 'Sem título')}</h3><p>${escapeHtml(project.category || 'Projeto')} · ${project.images?.length || 0} imagem(ns)</p><div class="chips"><span class="status ${project.published === false ? 'off' : 'ok'}">${project.published === false ? 'Rascunho' : 'Publicado'}</span><span class="chip">${portfolioLabel}</span>${project.pendingRegistration?'<span class="chip">Cadastro pendente</span>':''}</div></div>
-      <div class="project-actions"><button class="btn btn-ghost" data-edit-project="${escapeHtml(project.id)}">${project.pendingRegistration||project.published===false?'Continuar / editar':'Editar'}</button>${project.localOnly?'':`<button class="btn btn-ghost" data-cover-project="${escapeHtml(project.id)}">Editar portfólio e capa</button>`}<button class="btn btn-danger" data-delete-project="${escapeHtml(project.id)}">Excluir</button></div>
+      <div class="project-actions"><button class="btn btn-ghost" data-edit-project="${escapeHtml(project.id)}">${project.pendingRegistration||project.published===false?'Continuar / editar':'Editar'}</button>${project.localOnly?'':`<button class="btn btn-ghost" data-cover-project="${escapeHtml(project.id)}">Editar portfólio e capa</button><button type="button" class="btn btn-ghost" data-portfolio-video="custom-${escapeHtml(project.id)}">Vídeo</button>`}<button class="btn btn-danger" data-delete-project="${escapeHtml(project.id)}">Excluir</button></div>
     </article>`;
   }).join('');
   $$('[data-cover-project]', root).forEach(btn=>btn.addEventListener('click',async()=>{btn.disabled=true;try{const project=state.projects.find(p=>p.id===btn.dataset.coverProject);if(!project)return;const covers=await readProjectPresentation();await openCoverEditor({kind:'custom',id:project.id,title:project.title,order:project.order,photos:customCoverPhotos(project),setting:covers.get(coverId('custom',project.id)),fallback:project.coverUrl||project.images?.[0]?.url,onSaved:async()=>{await loadProjects();toast('Portfólio e capa atualizados.')}})}catch(e){toast(e.message||'Não foi possível abrir o editor de portfólio.','error')}finally{btn.disabled=false}}));
@@ -939,9 +940,12 @@ $('#project-form').addEventListener('submit',async event=>{
 
 async function deleteProject(projectId) {
   const project = state.projects.find(item => item.id === projectId);
-  if (!project || !confirm(`Excluir o projeto “${project.title}” e suas imagens enviadas ao Storage?`)) return;
+  if (!project || !confirm(`Excluir o projeto “${project.title}”, incluindo as fotos e o vídeo enviados?`)) return;
   try {
-    if(!project.localOnly)await deleteDoc(doc(db, 'projects', projectId));
+    if(!project.localOnly){
+      await deleteDoc(doc(db, 'projects', projectId));
+      await removeProjectVideo('custom-'+projectId).catch(()=>toast('O projeto foi excluído, mas o vídeo não pôde ser removido.','error'));
+    }
     await removeQueue(state.user?.id||state.user?.uid||'',projectId).catch(()=>{});
     for (const image of project.images || []) {
       if (image.storagePath) deleteObject(ref(storage, image.storagePath)).catch(() => {});
