@@ -212,7 +212,7 @@ import('./project-overrides.js?v=20261127-order').catch(error=>{
  console.warn('[AZO] Galerias indisponíveis.',error);
 });
 // CMS is loaded only as a data layer. There is intentionally no public link to /admin/.
-import('./cms.js?v=20261223').catch(error=>{
+import('./cms.js?v=20261226-team').catch(error=>{
  console.warn('[AZO CMS] runtime indisponível; site estático mantido.',error);
  if($('.project-portfolio'))import('./project-portfolio.js').then(({setPortfolioProjects})=>setPortfolioProjects('custom',null));
  document.documentElement.dataset.cmsReady='failed';

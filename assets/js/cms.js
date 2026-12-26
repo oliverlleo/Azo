@@ -2,7 +2,7 @@ import {readProjectPresentation} from './project-cover-store.js';
 import {coverId,chooseCover,portfolioDetails} from './project-cover.mjs';
 import {setPortfolioProjects} from './project-portfolio.js';
 import {readPortfolioOrders} from './project-order-store.js';
-import {renderTeamHotspots,isTeamPhoto,TEAM_SELECTOR} from './team-hotspots.mjs?v=20261125-team';
+import {renderTeamHotspots,isTeamPhoto,TEAM_SELECTOR} from './team-hotspots.mjs?v=20261226-team';
 import { db, collection, doc, getDoc, getDocs } from './firebase-config.js';
 import { normalizePageId, applyPageOverrides, normalizeAssetPath } from './cms-core.js';
 import { imagePositionKey, applyImagePositionItems, ensurePositionStyle } from './image-position.mjs';
