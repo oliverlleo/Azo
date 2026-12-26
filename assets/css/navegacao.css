@@ -40,13 +40,171 @@
   transition:background-color .24s,color .24s,border-color .24s,transform .16s var(--ease);
 }
 .menu-toggle {background:var(--rust)}
-.mobile-nav {
-  visibility:hidden; transition:transform .42s var(--ease), visibility .42s;
-  overflow-y:auto; padding-top:100px; align-content:safe center
+
+/* Menu lateral responsivo (<= 1050px) — prancha arquitetônica + estampa oficial */
+.mobile-nav-scrim {
+  position:fixed; inset:0; z-index:115;
+  background:rgb(24 41 45 / 30%);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none; visibility:hidden;
+  transition:opacity .38s var(--ease), visibility .38s;
 }
-.mobile-nav.open {visibility:visible}
-.mobile-nav a {font-size:clamp(27px,7.7vw,42px); letter-spacing:-.025em; line-height:1.15}
-.mobile-nav small {letter-spacing:.08em; font-size:10px}
+.mobile-nav-scrim.open {opacity:1; pointer-events:auto; visibility:visible}
+
+.mobile-nav {
+  position:fixed; top:12px; right:12px; bottom:12px; left:auto; z-index:120;
+  width:min(376px, calc(100vw - 32px)); max-height:calc(100dvh - 24px);
+  padding:16px 26px 24px 28px;
+  display:flex; flex-direction:column; justify-content:flex-start; align-content:normal; gap:0;
+  background-color:#efe9e3;
+  background-image:radial-gradient(ellipse at 16% 12%,#faf7f0 0%,#f3ede4 48%,#e6ddd1 100%);
+  color:var(--ink);
+  border-radius:26px; border:1px solid rgb(255 252 246 / 78%);
+  box-shadow:-14px 22px 58px rgb(18 30 33 / 20%);
+  overflow-y:auto; overflow-x:hidden; isolation:isolate;
+  transform:translateX(calc(100% + 28px)); visibility:hidden;
+  transition:transform .46s var(--ease), visibility .46s;
+  counter-reset:azo-mnav;
+}
+.mobile-nav.open {transform:translateX(0); visibility:visible}
+.mobile-nav::before {
+  content:""; position:absolute; right:-34px; bottom:46px; width:280px; height:260px;
+  pointer-events:none; z-index:0;
+  background:url("../media/home/estampa-terracota.png") center / contain no-repeat;
+  opacity:.13; transform:rotate(-13deg);
+  -webkit-mask-image:radial-gradient(ellipse at 76% 72%,#000 26%,transparent 76%);
+  mask-image:radial-gradient(ellipse at 76% 72%,#000 26%,transparent 76%);
+}
+
+.mobile-nav__head {
+  order:0; position:relative; z-index:2; flex:none;
+  display:flex; align-items:center; justify-content:space-between;
+  padding-bottom:16px; margin-bottom:18px;
+  border-bottom:1px solid rgb(32 61 68 / 13%);
+}
+.mobile-nav__brand {
+  background:none; border:0; padding:0; cursor:pointer; color:inherit;
+  display:flex; align-items:center; gap:13px; text-align:left;
+}
+.mobile-nav__logo {
+  width:42px; height:auto; aspect-ratio:224 / 232;
+  fill:var(--ink); overflow:visible; display:block; flex:none;
+}
+.mobile-nav__brand-text {
+  display:flex; flex-direction:column; gap:2px;
+  opacity:0; transform:translateY(4px);
+  transition:opacity .42s var(--ease) .18s, transform .42s var(--ease) .18s;
+}
+.mobile-nav.open .mobile-nav__brand-text {opacity:1; transform:none}
+.mobile-nav__brand-text strong {
+  font-size:14px; font-weight:500; letter-spacing:.34em; line-height:1.1; color:var(--ink);
+}
+.mobile-nav__brand-text span {
+  font-size:8.5px; letter-spacing:.2em; text-transform:uppercase; line-height:1.25; color:var(--rust);
+}
+.mobile-nav__close {
+  width:41px; height:41px; margin-right:-10px; border-radius:50%;
+  border:1px solid rgb(32 61 68 / 13%); background:rgb(250 247 241 / 74%); color:var(--ink);
+  display:grid; place-items:center; cursor:pointer; flex:none;
+  transition:background-color .22s, border-color .22s, color .22s, transform .2s var(--ease);
+}
+.mobile-nav__close:hover {
+  background:var(--rust); border-color:var(--rust); color:var(--ivory); transform:rotate(90deg);
+}
+.mobile-nav__close:active {transform:rotate(90deg) scale(.94)}
+.mobile-nav__close:focus-visible,
+.mobile-nav__brand:focus-visible {outline:2px solid var(--ink); outline-offset:4px}
+
+.mobile-nav > a {
+  position:relative; z-index:2;
+  opacity:0; transform:translateX(16px);
+  transition:opacity .42s var(--ease) var(--mnav-delay,90ms), transform .42s var(--ease) var(--mnav-delay,90ms), color .22s, background-color .24s;
+}
+.mobile-nav.open > a {opacity:1; transform:translateX(0)}
+
+.mobile-nav > a:not(.mobile-nav__cta) {
+  order:1;
+  display:grid; grid-template-columns:26px 1fr; align-items:center; gap:12px;
+  padding:15px 28px 15px 2px;
+  border-bottom:1px solid rgb(32 61 68 / 13%);
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(22px, 5.8vw, 26px); letter-spacing:-.025em; line-height:1.15;
+  color:var(--ink);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%239b5029' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h17m-7-7 7 7-7 7'/%3E%3C/svg%3E") right 8px center / 0 0 no-repeat;
+}
+.mobile-nav > a:not(.mobile-nav__cta)::before {
+  content:counter(azo-mnav, decimal-leading-zero); counter-increment:azo-mnav;
+  font:400 10px/1 Montserrat,Arial,sans-serif;
+  font-variant-numeric:tabular-nums; letter-spacing:.14em;
+  color:var(--rust); opacity:.78;
+}
+.mobile-nav > a:not(.mobile-nav__cta)::after {
+  content:""; position:absolute; left:0; right:0; bottom:-1px; height:1.5px;
+  background:var(--rust); transform:scaleX(0); transform-origin:left;
+  transition:transform .4s var(--ease);
+}
+.mobile-nav > a:not(.mobile-nav__cta):hover,
+.mobile-nav > a:not(.mobile-nav__cta).active {
+  color:var(--rust);
+  background-size:17px 17px; background-position:right 2px center;
+}
+.mobile-nav > a:not(.mobile-nav__cta):hover::after,
+.mobile-nav > a:not(.mobile-nav__cta).active::after {transform:scaleX(1)}
+
+.mobile-nav > a.mobile-nav__cta {
+  order:2; margin-top:24px;
+  display:flex; align-items:center; justify-content:flex-start;
+  min-height:49px; padding:0 48px 0 24px; border:0; border-radius:999px;
+  background:var(--rust) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23f9f6ef' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath transform='rotate(-45 12 12)' d='M3 12h17m-7-7 7 7-7 7'/%3E%3C/svg%3E") right 18px center / 18px 18px no-repeat;
+  color:var(--ivory);
+  font:500 12.5px/1.25 Montserrat,Arial,sans-serif; letter-spacing:.015em;
+  box-shadow:0 10px 24px rgb(155 80 41 / 20%);
+}
+.mobile-nav > a.mobile-nav__cta::before,
+.mobile-nav > a.mobile-nav__cta::after {content:none}
+.mobile-nav > a.mobile-nav__cta:hover {background-color:var(--ink); color:var(--ivory)}
+.mobile-nav > a.mobile-nav__cta:active {transform:scale(.975)}
+
+.mobile-nav > small {
+  order:3; position:relative; z-index:2;
+  margin-top:auto; padding-top:16px;
+  border-top:1px solid rgb(32 61 68 / 13%);
+  font-size:9.5px; letter-spacing:.12em; text-transform:uppercase;
+  color:#55686b; opacity:.88;
+}
+
+.mobile-nav__foot {
+  order:4; position:relative; z-index:2;
+  display:flex; align-items:flex-end; justify-content:space-between; gap:12px;
+  margin-top:10px; font-size:11px; line-height:1.5; color:#55686b;
+  opacity:0; transform:translateY(6px);
+  transition:opacity .42s var(--ease) .28s, transform .42s var(--ease) .28s;
+}
+.mobile-nav.open .mobile-nav__foot {opacity:1; transform:none}
+.mobile-nav__foot a {
+  display:block; border:0; padding:0;
+  font:400 11px/1.55 Montserrat,Arial,sans-serif; letter-spacing:0;
+  color:var(--ink);
+}
+.mobile-nav__foot a:hover {color:var(--rust)}
+.mobile-nav__foot-email {opacity:.76}
+.mobile-nav__foot-city {
+  font-size:9.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:#55686b; text-align:right; flex:none;
+}
+
+@media (max-width:420px){
+  .mobile-nav {
+    top:10px; right:10px; bottom:10px;
+    width:calc(100vw - 24px); max-height:calc(100dvh - 20px);
+    padding:14px 20px 20px 22px; border-radius:22px;
+  }
+  .mobile-nav__close {margin-right:-6px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mobile-nav, .mobile-nav-scrim, .mobile-nav > a,
+  .mobile-nav__brand-text, .mobile-nav__foot {transition:none!important}
+}
 @media (max-width:1150px){
   .nav {gap:26px}
 }
