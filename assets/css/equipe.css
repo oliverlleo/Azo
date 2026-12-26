@@ -55,7 +55,7 @@
 .people-actions {border-top:1px solid var(--line);padding-top:23px}
 .picks,.switches {display:flex;align-items:center;gap:10px}
 .pick {position:relative;border-radius:50%;width:52px;height:52px}
-.pick img {border-radius:50%;width:82%;height:82%;opacity:.73;transition:opacity .25s,transform .25s}
+.pick img {position:absolute;inset:9%;width:82%;height:82%;object-fit:cover;border-radius:50%;opacity:.73;transition:opacity .25s,transform .25s}
 .pick::after {position:absolute;inset:0;border-radius:inherit;border:1px solid var(--rust);opacity:0;content:"";transition:opacity .2s}
 .pick[aria-pressed=true]::after,.pick[aria-pressed=true] img {opacity:1}
 .switches button {width:42px;height:44px;border-radius:50%}
