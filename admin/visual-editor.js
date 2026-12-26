@@ -8,7 +8,7 @@ import './auth-ui-stability.js?v=20260810-0723';
 // a edição de texto tem prioridade sobre imagens de fundo.
 import './visual-editor-v3.js?v=20261125-team';
 import './visual-editor-v3-precision.js?v=20261223';
-import './visual-editor-text-precision.js?v=20261226';
+import './visual-editor-text-precision.js?v=20261226-equipe';
 import './visual-editor-scrollbar-fix.js?v=20260812-1321';
 
 // Carrega a página do site como HTML dentro da prévia. Isso evita iframe branco

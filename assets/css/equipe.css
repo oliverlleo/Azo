@@ -1,0 +1,197 @@
+/* Sobre — paleta, tipografia, cabeçalho e convite compartilhados com a Home. */
+.quem-somos {background:var(--ivory);color:var(--ink);--clay:#ad653e;--fine:rgb(155 80 41 / 40%);--glide:cubic-bezier(.22,1,.36,1)}
+.quem-somos main button {font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0;display:inline-grid;place-items:center}
+.quem-somos :is(h1,h2,h3,p) {margin:0}
+.quem-somos main em {color:var(--rust);font-weight:400}
+.quem-somos main h2 {font:400 var(--title)/1.045 var(--serif);letter-spacing:-.046em}
+.quem-somos :focus-visible {outline:2px solid var(--rust);outline-offset:4px}
+.quem-somos .eyebrow {font-size:10.5px}
+.quem-somos .opening {--top:111px;--photo:54%;position:relative;isolation:isolate;overflow:hidden;padding-top:var(--top);background:var(--ivory)}
+.group-photo {position:absolute;inset:var(--top) 0 0 auto;width:var(--photo);clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);background:var(--paper-2)}
+.group-photo>img {object-fit:cover;width:100%;height:100%;object-position:50% 40%;display:block}
+.opening .tracing {position:absolute;inset:var(--top) 0 0 auto;width:var(--photo);pointer-events:none;z-index:0;transform-origin:bottom;opacity:.86}
+.tracing::before,.tracing::after {content:"";position:absolute;inset:0;background:var(--fine);clip-path:polygon(17% 0,calc(17% + 1px) 0,1px 100%,0 100%);transform:translateX(-16px)}
+.tracing::after {transform:translateX(-27px);opacity:.4}
+.lead {min-height:clamp(490px,min(65svh,41vw),730px);display:flex;flex-direction:column;align-items:start;justify-content:center;padding-block:clamp(60px,5vw,94px);pointer-events:none}
+.lead>* {pointer-events:auto}
+.lead h1 {margin:22px 0 21px;max-width:50%;font:400 clamp(43px,4.37vw,69px)/1.025 var(--serif);letter-spacing:-.052em}
+.lead h1 em {letter-spacing:-.047em}
+.lead p {max-width:min(455px,42%);font-size:clamp(14px,1.035vw,16px);color:var(--body);line-height:1.78;text-wrap:pretty}
+.meet {display:inline-flex;align-items:center;gap:14px;margin-top:clamp(32px,3.2vw,57px);font-size:13px;min-height:44px}
+.meet span,.switches button:not(.toggle-play) {height:44px;width:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--fine)!important;color:var(--rust)!important;transition:color .22s,background-color .22s,transform .2s}
+.meet svg {transition:transform .22s}
+.group-target {position:absolute;z-index:2;touch-action:manipulation}
+.group-target span {color:var(--ink);background:var(--ivory);position:absolute;bottom:7%;display:flex;align-items:center;gap:9px;width:max-content;max-width:160%;font:400 clamp(16px,1.4vw,19px)/1.15 var(--serif);letter-spacing:-.03em;border-radius:50px;padding:10px 18px;box-shadow:0 5px 28px #2223;opacity:0;transform:translateY(6px);transition:opacity .2s, transform .26s;pointer-events:none}
+.group-target span::before {content:"✦";font:14px/1 var(--serif);color:var(--rust)}
+.group-target:focus-visible span {opacity:1;transform:none}
+.group-target:focus-visible {outline-offset:-6px;border-radius:24px;outline-color:var(--ivory)}
+
+/* Um retrato por vez. O traço ao redor acompanha o tempo de leitura. */
+#equipe {position:relative;overflow:hidden;background:var(--paper);scroll-margin-top:84px;outline:none;touch-action:pan-y pinch-zoom}
+.people {display:grid;grid-template-columns:1fr 1.02fr;gap:7.5%;align-items:center;padding:clamp(56px,5vw,86px) 0}
+.portrait-area {position:relative;display:grid;place-items:center}
+.compass {position:relative;width:min(94%,36.5vw,532px);aspect-ratio:1}
+.compass-lines {position:absolute;inset:0;width:100%;height:100%;stroke-width:1;overflow:visible;color:var(--clay)}
+.timer {stroke-width:1.7;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:center}
+.portraits {position:absolute;inset:8%;border-radius:50%;isolation:isolate;overflow:hidden;background:var(--paper-2);cursor:grab;touch-action:pan-y pinch-zoom}
+.portrait,.pick img {width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;user-select:none}
+.portrait {position:absolute;inset:0;opacity:0;transition:opacity .55s ease;z-index:0}
+.portrait.active {opacity:1;z-index:1}
+.portraits.moving {cursor:grabbing}
+.portraits.moving .portrait.active {animation:none;transform:translateX(var(--shift,0px)) scale(1.1);transition:transform .16s ease-out}
+.bruna {object-position:50% 18%}
+.vinicius {object-position:50% 15%}
+.personal {width:min(100%,530px)}
+.people-head,.people-actions {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.count {display:flex;align-items:center;gap:11px;font-size:11px;font-variant-numeric:tabular-nums;color:var(--body)}
+.count span:first-child {color:var(--rust)}
+.count i {height:1px;width:44px;background:var(--fine)}
+.bios {display:grid;margin:clamp(22px,2vw,34px) 0 30px}
+.profile {grid-area:1/1;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s ease,visibility .2s}
+.profile.active {opacity:1;pointer-events:auto;visibility:visible;transition:opacity .35s ease .12s}
+.quem-somos .profile h2 {font-size:clamp(50px,5.05vw,80px);overflow-wrap:anywhere}
+.role {font:italic 400 clamp(23px,2vw,31px)/1.24 var(--serif);color:var(--rust);letter-spacing:-.025em;margin-top:4px!important}
+.bio {font-size:clamp(14px,1.04vw,16px);color:var(--body);line-height:1.85;text-wrap:pretty;margin-top:22px!important}
+.people-actions {border-top:1px solid var(--line);padding-top:23px}
+.picks,.switches {display:flex;align-items:center;gap:10px}
+.pick {position:relative;border-radius:50%;width:52px;height:52px}
+.pick img {border-radius:50%;width:82%;height:82%;opacity:.73;transition:opacity .25s,transform .25s}
+.pick::after {position:absolute;inset:0;border-radius:inherit;border:1px solid var(--rust);opacity:0;content:"";transition:opacity .2s}
+.pick[aria-pressed=true]::after,.pick[aria-pressed=true] img {opacity:1}
+.switches button {width:42px;height:44px;border-radius:50%}
+.switches svg {width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.toggle-play svg {width:17px;stroke-width:1.85}
+.toggle-play.paused path:first-child,.toggle-play:not(.paused) path:last-child {display:none}
+.toggle-play.paused path:last-child {fill:currentColor;stroke-width:1}
+@media (hover:hover) and (pointer:fine) {
+  .meet:hover span,.switches button:not(.toggle-play):hover {background:var(--rust);color:var(--ivory)!important}
+  .meet:hover svg {transform:translateY(2px)}
+  .switches .toggle-play:hover {color:var(--rust)}
+  .pick:hover img {opacity:1;transform:scale(1.055)}
+  .group-target:hover span {opacity:1;transform:none}
+}
+
+/* Abordagem e símbolos do método AZO. */
+.approach {background:var(--ivory)}
+.principles,.approach-copy {display:grid;grid-template-columns:1.1fr 1fr;gap:0 8%}
+.approach-copy {grid-column:1/-1;grid-template-columns:subgrid}
+.approach-label {margin-bottom:24px}
+.approach h2 {grid-row:1/3;max-width:20ch;text-wrap:pretty}
+.approach-copy>p {grid-column:2;font-size:clamp(14px,1.02vw,16px);line-height:1.78;color:var(--body);text-wrap:pretty}
+.approach-copy>p+p {margin-top:15px}
+.approach .feature-list {grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(48px,5.2vw,84px);padding-top:38px}
+.approach .feature-item {position:relative;padding:0 11%;border:0;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:18px}
+.approach .feature-item:first-child {border:0;padding-left:0}
+.approach .feature-item:last-child {padding-right:0}
+.feature-item b {position:absolute;right:11%;top:6px;font-weight:400;font-size:10px;letter-spacing:.13em}
+.feature-item:last-child b {right:0}
+.feature-item svg {height:52px;width:auto;align-self:flex-start;color:var(--rust);stroke-linecap:round}
+.approach .feature-item h3 {font:400 clamp(24px,2vw,31px)/1.17 var(--serif);letter-spacing:-.034em;margin-bottom:11px}
+.approach .feature-item p {color:var(--body);font-size:14px;line-height:1.7;max-width:37ch}
+.quem-somos .cta h2 {color:var(--ivory);font-size:clamp(46px,4.6vw,74px);letter-spacing:-.045em}
+.quem-somos .cta em {color:#f5deca}
+
+@media(prefers-reduced-motion:no-preference){
+  .ready .lead>* {animation:about-enter .72s var(--glide) both}
+  .ready .lead h1 {animation-delay:70ms}
+  .ready .lead p {animation-delay:130ms}
+  .ready .lead .meet {animation-delay:185ms}
+  .ready .tracing {animation:draw-line 1.18s var(--glide) .13s both}
+  .ready .group-photo {animation:uncover .98s var(--glide) both}
+  .enter {opacity:0;transform:translateY(18px);transition:opacity .64s ease,transform .83s var(--glide)}
+  .enter.in-view {opacity:1;transform:none}
+  .people.in-view .compass {animation:portrait-open .9s var(--glide) both}
+  .portrait.active {animation:portrait-open .76s var(--glide) both}
+  .profile.active>* {animation:person-in .52s var(--glide) .11s both}
+  .profile.active .role {animation-delay:.15s}
+  .profile.active .bio {animation-delay:.19s}
+  .feature-item path {stroke-dasharray:1;stroke-dashoffset:1}
+  .in-view .feature-item path {animation:sketch var(--time) ease-out var(--at) forwards}
+}
+@keyframes about-enter {from{opacity:0;transform:translateY(17px)}to{opacity:1;transform:none}}
+@keyframes portrait-open {from{transform:scale(1.05)}to{transform:scale(1)}}
+@keyframes draw-line {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes uncover {from{clip-path:polygon(34% 0,100% 0,100% 100%,17% 100%);opacity:.65}to{clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);opacity:1}}
+@keyframes person-in {from{opacity:0;transform:translateX(calc(var(--dir,1)*14px))}to{opacity:1;transform:none}}
+@keyframes sketch {to{stroke-dashoffset:0}}
+@media(max-width:1150px){
+  .lead h1 {font-size:4.52vw}
+  .people {gap:5%}
+  .personal {width:100%}
+  .compass {width:min(100%,43vw)}
+  .opening .lead {min-height:450px}
+  .lead p {max-width:43%}
+}
+@media(max-width:960px){
+  .quem-somos .opening {--top:100px;--photo:52%}
+  .lead h1 {font-size:4.68vw}
+  .opening .lead {min-height:0;padding-block:38px}
+  .lead h1 {margin-block:17px}
+  .lead p {max-width:45%}
+  .meet {margin-top:24px}
+  .pick {width:46px;height:46px}
+  .picks,.switches {gap:6px}
+  .approach .feature-item {padding:0 8%}
+  .people {grid-template-columns: .92fr 1.08fr}
+}
+@media(max-width:760px){
+  .quem-somos .opening {--top:86px;--photo:100%;display:flex;flex-direction:column}
+  .group-photo {position:relative;inset:auto;aspect-ratio:1.55;width:100%;clip-path:none}
+  .ready .group-photo {animation-name:about-enter}
+  .group-target span {display:none}
+  .opening .tracing {display:none}
+  .opening .lead {min-height:0;padding:36px 0 41px}
+  .lead h1 {margin:16px 0 17px;max-width:100%;font-size:clamp(32px,9.1vw,52px);line-height:1.04}
+  .lead p {max-width:50ch;line-height:1.7}
+  .meet {margin-top:20px}
+  .people {display:flex;flex-direction:column;gap:27px;padding:48px 0 51px}
+  .portrait-area {width:100%}
+  .compass {width:min(78%,38svh,348px)}
+  .personal {width:min(100%,520px)}
+  .bios {margin:16px 0 22px}
+  .profile.active h2,.quem-somos .profile h2 {font-size:46px}
+  .role {font-size:22px;margin-top:0!important}
+  .bio {line-height:1.72;margin-top:13px!important}
+  .people-actions {padding-top:18px}
+  .switches button:not(.toggle-play) {width:41px;height:41px}
+  .picks,.switches {gap:5px}
+  .pick {width:46px;height:46px}
+  .principles,.approach-copy {display:block}
+  .approach-copy h2 {max-width:18ch;margin-bottom:22px;font-size:clamp(35px,8.7vw,49px)}
+  .approach-label {margin-bottom:16px}
+  .approach .feature-list {display:block;margin:31px 0 0;padding:0;border-top:0}
+  .approach .feature-item,.approach .feature-item:first-child {display:grid;grid-template-columns:60px 1fr;align-items:start;padding:26px 0;border:0;border-top:1px solid var(--line);gap:14px}
+  .approach .feature-item:last-child {padding-bottom:0}
+  .feature-item svg {width:55px;height:48px}
+  .feature-item b {display:none}
+  .approach .feature-item h3 {margin-bottom:7px}
+  .quem-somos .cta h2 {font-size:clamp(38px,9.4vw,54px)}
+}
+@media(max-width:370px){
+  .picks,.switches {gap:2px}
+  .pick,.switches button:not(.toggle-play) {width:40px;height:40px}
+  .switches button.toggle-play {width:32px}
+}
+@media(prefers-reduced-motion:reduce){
+  .quem-somos * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* O editor visual usa a mesma foto, com os pontos de identificação já cadastrados. */
+.opening .group-photo {opacity:1;overflow:hidden}
+.opening .group-photo>img {animation:none}
+.quem-somos #equipe[hidden],.quem-somos .meet[hidden],#equipe.solo :is(.timer,.people-actions,.count) {display:none}
+[data-azo-preview-page="sobre"] .lead h1 {color:var(--rust);font-style:italic}
+[data-azo-preview-page="sobre"] .lead h1::first-line {color:var(--ink);font-style:normal}
+#equipe .people {grid-template-columns:minmax(0,1fr) minmax(0,1.02fr)}
+#equipe :is(.personal,.profile,.picks) {min-width:0}
+#equipe .picks {position:relative;overflow-x:auto;scrollbar-width:thin;scrollbar-color:var(--fine) transparent}
+#equipe .pick,#equipe .switches {flex:none}
+#equipe .pick:focus-visible {outline-offset:-3px}
+#equipe :is(.role,.bio) {overflow-wrap:anywhere}
+#equipe .bio {white-space:pre-line}
+#equipe.long-bio .profile:not(.active) {display:none}
+#equipe .profile h2.long-name {font-size:clamp(36px,3.8vw,58px)}
+.group-target span {overflow-wrap:anywhere}
+@media(min-width:761px) and (max-width:960px){
+  #equipe .people {grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr)}
+}

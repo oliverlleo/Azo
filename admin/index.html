@@ -8,6 +8,7 @@
   <title>AZO Studio — Administração</title>
   <link rel="stylesheet" href="admin.css?v=20261223">
   <link rel="stylesheet" href="portfolio-media.css?v=20261226">
+  <link rel="stylesheet" href="team.css?v=20261226">
   <style>
   [hidden]{display:none!important}
   .project-registration-progress{padding:16px;border:1px solid #d7ddd9;border-radius:16px;background:#f7f9f8;display:grid;gap:12px;color:#0d2f35}
@@ -59,6 +60,7 @@
         <button class="nav-item" data-view="content"><i>✎</i><span>Textos & títulos</span></button>
         <button class="nav-item" data-view="images"><i>▧</i><span>Todas as imagens</span></button>
         <button class="nav-item" data-view="projects"><i>◇</i><span>Projetos</span></button>
+        <button class="nav-item" data-view="team"><i>◎</i><span>Equipe</span></button>
         <button class="nav-item" data-view="security"><i>◉</i><span>Segurança</span></button>
       </nav>
       <div class="sidebar-footer">
@@ -120,6 +122,27 @@
         <div class="project-list" id="project-list"></div>
       </div>
 
+      <div class="view" id="view-team">
+        <section class="panel team-cover">
+          <img id="team-group-img" alt="Foto da equipe" hidden>
+          <div>
+            <p class="eyebrow">Página Sobre</p>
+            <h3>Foto da equipe</h3>
+            <p>Esta foto aparece na Home e em Sobre. Use o editor visual para ajustar o enquadramento e identificar as pessoas na imagem.</p>
+            <button type="button" class="btn btn-ghost" id="team-group-edit" disabled>Trocar foto da equipe</button>
+          </div>
+        </section>
+        <section class="panel team-members">
+          <div class="panel-head">
+            <div><h3>Integrantes</h3><p>Os perfis aparecem nesta ordem no carrossel de Sobre.</p></div>
+            <button type="button" id="team-add" class="btn btn-primary" disabled>+ Adicionar integrante</button>
+          </div>
+          <p id="team-status" role="status"></p>
+          <button class="btn btn-ghost" id="team-reload" type="button" hidden>Atualizar lista</button>
+          <div id="team-list"></div>
+        </section>
+      </div>
+
       <div class="view" id="view-security">
         <div class="security-grid">
           <article class="panel"><div class="panel-head"><div><p class="eyebrow">Conta</p><h3>Administrador conectado</h3></div></div><dl class="data-list"><div><dt>E-mail</dt><dd id="security-email">—</dd></div><div><dt>UID</dt><dd id="security-uid">—</dd></div><div><dt>Permissão</dt><dd><span class="status ok">Administrador ativo</span></dd></div></dl><button class="btn btn-ghost" id="reset-password">Enviar redefinição de senha</button></article>
@@ -174,13 +197,39 @@
     <p id="project-exit-message"></p>
     <footer><button type="button" class="btn btn-ghost" id="project-exit-confirm">Sair mesmo assim</button><button type="button" class="btn btn-primary" id="project-exit-stay" autofocus>Continuar cadastro</button></footer>
   </dialog>
+  <dialog id="team-dialog" aria-labelledby="team-title">
+    <form id="team-form">
+      <header><p class="eyebrow">Equipe · Sobre</p><h2 id="team-title">Editar integrante</h2></header>
+      <div class="team-form-body">
+        <div class="team-editor-photo">
+          <div class="team-frame"><img id="team-preview" alt="Prévia da foto" hidden><span>Foto</span></div>
+          <button type="button" class="btn btn-ghost" id="team-choose">Escolher foto</button>
+          <input id="team-file" type="file" accept="image/jpeg,image/webp,image/png,image/avif" hidden>
+          <small>JPG, PNG, WebP ou AVIF até 30 MB</small>
+          <label id="team-crop">Enquadramento<input type="range" min="0" max="100" step="1" id="team-offset" aria-label="Enquadramento da foto"></label>
+        </div>
+        <div class="team-details">
+          <label>Nome<input id="team-name" maxlength="100" required></label>
+          <label>Cargo<input id="team-role" maxlength="100" required></label>
+          <label>História<textarea id="team-bio" rows="7" maxlength="1600" placeholder="Conte um pouco sobre a trajetória e a atuação na AZO."></textarea></label>
+          <small id="team-length"></small>
+        </div>
+        <p id="team-note"></p>
+      </div>
+      <p id="team-feedback" role="status"></p>
+      <footer>
+        <button type="button" class="btn btn-ghost" id="team-cancel">Cancelar</button>
+        <button type="submit" class="btn btn-primary" id="team-save">Salvar alterações</button>
+      </footer>
+    </form>
+  </dialog>
   <input type="file" id="asset-file-input" accept="image/*" hidden>
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script type="module" src="friendly-ui.js?v=20261223"></script>
-  <script type="module" src="admin.js?v=20261226"></script>
+  <script type="module" src="admin.js?v=20261226-equipe"></script>
   <script type="module" src="existing-projects.js?v=20261226"></script>
   <script type="module" src="portfolio-media.js?v=20261226"></script>
   <script type="module" src="project-order.js?v=20261226"></script>
-  <script type="module" src="visual-editor.js?v=20261226"></script>
+  <script type="module" src="visual-editor.js?v=20261226-equipe"></script>
 </body>
 </html>

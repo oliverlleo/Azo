@@ -1,0 +1,59 @@
+#view-team [hidden],#team-dialog [hidden] {display:none!important}
+#view-team p:not(.eyebrow),#team-note {font-size:14px;line-height:1.65;color:#526263;margin:6px 0 0}
+.team-cover {display:grid;grid-template-columns:minmax(210px,31%) 1fr;align-items:center;gap:clamp(20px,3vw,45px);margin-bottom:18px}
+.team-cover img {width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:15px;object-position:50% 40%}
+.team-cover .btn {margin-top:16px}
+.team-cover h3,.team-members h3 {margin:4px 0;font:400 clamp(24px,2vw,31px)/1.1 Georgia,serif;letter-spacing:-.04em}
+.team-members .panel-head {flex-wrap:wrap;gap:14px}
+.team-row {border-top:1px solid var(--line);display:grid;grid-template-columns:70px minmax(0,1fr) auto auto;align-items:center;gap:20px;padding:17px 0}
+.team-row:last-child {padding-bottom:0}
+.team-row img {width:70px;height:70px;object-fit:cover;border-radius:50%}
+.team-row h4 {font:400 23px/1.1 Georgia,serif;margin:0;letter-spacing:-.028em}
+.team-info,#team-title {overflow-wrap:anywhere}
+.team-actions,.team-order {display:flex;gap:7px}
+.team-row .btn,#team-choose {min-height:40px;padding:0 16px}
+.team-order .btn {font-size:17px;width:38px;padding:0}
+#view-team button:disabled,#team-dialog button:disabled {opacity:.38;cursor:default}
+#team-dialog {width:min(710px,94vw);max-height:92dvh;overflow:auto;background:var(--card);color:var(--ink);border:0;padding:0;border-radius:24px;box-shadow:var(--shadow);margin:auto}
+#team-dialog::backdrop {background:rgb(6 31 35 / 54%)}
+#team-form {padding:clamp(18px,3vw,32px)}
+#team-dialog h2 {font:400 clamp(26px,3vw,34px)/1.14 Georgia,serif;letter-spacing:-.035em;margin:6px 0 22px}
+.team-form-body {display:grid;grid-template-columns: minmax(160px,35%) minmax(0,1fr);gap:26px;align-items:start}
+.team-editor-photo {display:grid;justify-items:center;gap:12px}
+.team-frame {width:min(100%,180px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:var(--paper);border:1px solid var(--line);overflow:hidden;color:var(--muted);font-size:14px}
+.team-frame img {display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.team-frame img:not([hidden])+span {display:none}
+#team-dialog small {font-size:11px;color:#546366;line-height:1.56;text-align:center}
+.team-details,#team-form label {display:grid;gap:13px}
+#team-form label {font-size:13px;font-weight:700;gap:7px}
+#team-form :is(input:not([type]),textarea) {border:1px solid var(--line);border-radius:12px;background:white;padding:11px 13px;width:100%;color:var(--ink);font:400 14px/1.5 Montserrat,Arial,sans-serif;resize:vertical}
+#team-form #team-crop {width:min(100%,185px);margin-top:4px;text-align:center}
+#team-offset {width:100%;accent-color:var(--rust)}
+#team-dialog #team-length {text-align:right;margin-top:-9px}
+#team-feedback {font-size:13px;color:var(--danger);margin:0;overflow-wrap:anywhere}
+#team-feedback:not(:empty) {padding-top:12px}
+#team-dialog footer {display:flex;justify-content:end;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:20px;padding-top:18px;flex-wrap:wrap}
+#team-dialog:is([data-mode="group"],[data-mode="remove"]) {width:min(495px,94vw)}
+#team-dialog:is([data-mode="group"],[data-mode="remove"]) .team-form-body {grid-template-columns:1fr;gap:12px}
+#team-dialog[data-mode="group"] .team-frame {aspect-ratio:16/9;border-radius:14px;width:100%}
+#team-dialog[data-mode="remove"] .team-frame {width:105px}
+@media(max-width:760px) {
+  .team-cover {grid-template-columns:1fr}
+  .team-cover img {max-width:425px}
+  .team-row {grid-template-columns:55px minmax(0,1fr) auto;gap:12px}
+  .team-row img {width:55px;height:55px}
+  .team-actions {grid-column:1/-1;justify-content:end}
+  .team-row h4 {font-size:20px}
+  .team-form-body {grid-template-columns:minmax(0,1fr);gap:20px}
+  .team-editor-photo {gap:9px}
+  .team-frame {width:136px}
+  #team-dialog footer {position:sticky;bottom:-18px;margin-inline:-18px;padding:12px 18px 18px;background:var(--card)}
+  #team-dialog footer .btn {padding:0 13px;min-height:42px}
+}
+@media(max-width:400px) {
+  .team-row {grid-template-columns:55px minmax(0,1fr)}
+  .team-actions {grid-column:2}
+  .team-order {grid-column:1}
+  .team-order .btn {width:31px}
+  .team-actions .btn {padding-inline:10px;font-size:11px}
+}
