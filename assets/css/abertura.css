@@ -1,0 +1,52 @@
+@font-face {
+  font-family:AzoAbertura;
+  src:url("../media/home/Montserrat-Regular.ttf") format("truetype");
+  font-style:normal; font-weight:400 500; font-display:swap;
+}
+#abertura-azo {
+  --tinta:#203d44; --cobre:#9b5029;
+  position:fixed; inset:0; z-index:11000; overflow:hidden; isolation:isolate;
+  display:grid; place-items:center; color:var(--tinta); background:#efe9e3;
+  background-image:radial-gradient(ellipse at 39% 36%,#faf7f0 3%,#f5f0e8 45%,#e8ded2 100%);
+  transition:opacity .20s ease-out;
+}
+#abertura-azo[hidden] {display:none}
+#abertura-azo.saindo {opacity:0;pointer-events:none}
+#abertura-azo::before {
+  content:"";position:absolute;inset:-10%;z-index:-1;pointer-events:none;
+  background:linear-gradient(121deg,transparent 19%,#b9a17e0c 29%,transparent 31%,transparent 72%,#b3967112 80%,transparent 94%);
+}
+.ab-folha {position:absolute;inset:clamp(16px,4.4vw,66px);pointer-events:none}
+.ab-folha i {position:absolute;width:12px;height:12px;border:solid #aa82654d;border-width:1px 0 0 1px}
+.ab-folha i:nth-child(2){right:0;transform:rotate(90deg)}
+.ab-folha i:nth-child(3){left:0;bottom:0;transform:rotate(-90deg)}
+.ab-folha i:last-child{bottom:0;right:0;transform:rotate(180deg)}
+.ab-centro {width:min(600px,80vw); display:grid;justify-items:center; margin-bottom:1.2svh}
+.ab-desenho {display:block;width:100%;overflow:visible;height:auto}
+.ab-guias,.ab-marcas {fill:none;stroke:#9b5029;stroke-width:.7}
+.ab-guias {opacity:.45}
+.ab-secundarias {stroke-dasharray:2 4;opacity:.50}
+.ab-marcas {opacity:.68;stroke-width:1.05}
+.ab-fantasma {opacity:.09}
+#ab-tracado path {stroke-dasharray:1 1;stroke-dashoffset:1;opacity:0}
+.ab-ponta,.ab-assinatura {opacity:0}
+.ab-assinatura {margin:3px 0 0;text-transform:uppercase;font:500 clamp(9px,1.08vw,14px)/1.5 AzoAbertura,Arial,sans-serif;letter-spacing:.35em;color:var(--tinta);text-indent:.35em}
+.ab-andamento {position:absolute;bottom:clamp(44px,11svh,128px);width:min(360px,63vw)}
+.ab-legenda {display:flex;align-items:baseline;justify-content:space-between;margin-bottom:9px;font:500 10px/1.2 AzoAbertura,Arial,sans-serif;text-transform:uppercase;letter-spacing:.17em}
+.ab-conta {font-variant-numeric:tabular-nums;font-size:12px;letter-spacing:.06em;color:var(--cobre)}
+.ab-regua {position:relative;height:6px;background:repeating-linear-gradient(to right,#a385653c 0 1px,transparent 1px calc(100% / 36)) left bottom / 100% 3px no-repeat;border-top:1px solid #b4a59480}
+.ab-regua i {position:absolute;left:0;top:-1px;width:100%;height:2px;background:var(--cobre);transform-origin:left;transform:scaleX(0)}
+html.vendo-abertura {overflow:hidden}
+@media (max-width:660px){
+ .ab-centro{width:92vw}
+ .ab-assinatura{margin-top:2px;letter-spacing:.3em}
+ .ab-andamento{bottom:14svh}
+}
+@media (max-height:465px) {
+ .ab-centro{width:min(360px,65vw);margin-bottom:12px}
+ .ab-andamento{bottom:6svh;width:190px}
+}
+@media(prefers-reduced-motion:reduce){
+ /* Evita a transição de visibilidade quando o CMS libera o conteúdo. */
+ html.vendo-abertura body * {transition-duration:0s!important}
+}

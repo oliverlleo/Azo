@@ -1,0 +1,68 @@
+/* Navegação do index, compartilhada pelas páginas públicas. */
+@font-face {
+  font-family: Montserrat;
+  src: url("../media/home/Montserrat-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+.site-header,.mobile-nav {
+  --ink:#203d44; --rust:#9b5029; --ivory:#f9f6ef;
+  font:400 15px/1.65 Montserrat,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.site-header :focus-visible,.mobile-nav a:focus-visible {outline:2px solid currentColor;outline-offset:4px}
+.nav-cta::before {content:none}
+.nav-cta svg {display:block;flex:none}
+.menu-toggle:active,.nav-cta:active {transform:scale(.975)}
+@media (hover:hover) and (pointer:fine) {
+  .nav-cta:hover {background:var(--ink);border-color:var(--ink);color:var(--ivory)}
+}
+.site-header {
+  top:18px;
+  width:min(calc(100% - 36px),1360px); height:74px; padding:0 14px 0 24px;
+  background:rgb(250 247 241 / 96%); color:var(--ink);
+  box-shadow:0 4px 28px rgb(26 29 23 / 9%); border:1px solid #fffcf44d;
+  transition:background-color .24s,box-shadow .24s,transform .28s var(--ease);
+}
+.site-header.scrolled {
+  height:74px; transform:translate(-50%,-4px);
+  background:rgb(249 246 239 / 95%); box-shadow:0 6px 26px rgb(31 50 45 / 10%)
+}
+.brand {width:150px}
+.nav {margin-left:auto; gap:28px}
+.nav a {font-size:13px; letter-spacing:0; font-weight:400; white-space:nowrap}
+.nav a:not(.nav-cta)::after { background:var(--rust); bottom:-4px }
+.nav-cta {
+  display:inline-flex; align-items:center; justify-content:center; gap:18px;
+  background:var(--rust); color:var(--ivory);
+  padding:0 21px 0 24px; min-height:48px; border-radius:99px; line-height:1.25;
+  transition:background-color .24s,color .24s,border-color .24s,transform .16s var(--ease);
+}
+.menu-toggle {background:var(--rust)}
+.mobile-nav {
+  visibility:hidden; transition:transform .42s var(--ease), visibility .42s;
+  overflow-y:auto; padding-top:100px; align-content:safe center
+}
+.mobile-nav.open {visibility:visible}
+.mobile-nav a {font-size:clamp(27px,7.7vw,42px); letter-spacing:-.025em; line-height:1.15}
+.mobile-nav small {letter-spacing:.08em; font-size:10px}
+@media (max-width:1150px){
+  .nav {gap:26px}
+}
+@media (max-width:1050px){
+  .site-header,.site-header.scrolled {height:66px; padding:0 10px 0 26px}
+  .brand {width:112px}
+}
+@media (max-height:780px) and (min-width:881px){
+  .site-header,.site-header.scrolled {height:66px; padding-right:10px}
+  .nav-cta {min-height:44px}
+}
+@media (max-width:680px){
+  .site-header,.site-header.scrolled {
+    top:16px; width:calc(100% - 32px); height:58px; padding:0 8px 0 22px;
+  }
+  .site-header.scrolled {transform:translate(-50%,-5px)}
+  .brand {width:103px}
+  .menu-toggle {width:41px; height:41px}
+}

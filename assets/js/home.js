@@ -274,23 +274,6 @@ import {galleryState} from './home-gallery.mjs';
     clearOutgoing(); begin(); playback(); showDrawing();
   });
 
-  const menu=$('.menu-toggle'), mobile=$('.mobile-nav');
-  function menuStatus(){
-    const open=mobile.classList.contains('open');
-    menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');
-    menu.setAttribute('aria-expanded',String(open));
-    menu.classList.toggle('open',open);
-    mobile.inert=!open;
-  }
-  new MutationObserver(menuStatus).observe(mobile,{attributes:true,attributeFilter:['class']});
-  menuStatus();
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape' && mobile.classList.contains('open')) { menu.click(); menu.focus(); }
-  });
-  $('.brand').addEventListener('click',()=>{ if(mobile.classList.contains('open')) menu.click() });
-  matchMedia('(max-width:1050px)').addEventListener('change',e=>{
-    if(!e.matches && mobile.classList.contains('open')) menu.click();
-  });
   for (const tab of $$('.service-tab')) {
     const update = () => tab.setAttribute('aria-pressed',String(tab.classList.contains('active')));
     new MutationObserver(update).observe(tab,{attributes:true,attributeFilter:['class']});
