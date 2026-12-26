@@ -53,7 +53,13 @@ function resolveAsset(value) {
 function resolveImage(img) {
   if (!(img instanceof HTMLImageElement)) return;
   const current = img.getAttribute('src') || '';
-  if (current && !isStorageUrl(current)) {
+  // The default may itself be hosted in Studio. Only replace that declared
+  // fallback; an explicit page override or a live editor change still wins.
+  const fallback = img.dataset.azoManagedFallback;
+  if (fallback && current === fallback) {
+    const replacement = assetMap.get(img.dataset.cmsSource)?.url;
+    if (replacement && replacement !== current) img.setAttribute('src', replacement);
+  } else if (current && !isStorageUrl(current)) {
     const replacement = resolveAsset(current);
     if (replacement && replacement !== current) {
       img.setAttribute('data-cms-source', canonicalAsset(current));
