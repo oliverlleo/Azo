@@ -1,0 +1,281 @@
+/* Contato. A ordem original das seções preserva os campos do editor. */
+.conversation main {
+  --panel:clamp(378px,35.5vw,516px);
+  --top:clamp(132px,16svh,168px);
+  --bottom:clamp(54px,7.5svh,96px);
+  display:grid;
+  grid-template-columns:var(--edge) minmax(0,1fr) var(--panel) var(--edge);
+}
+.channels,.contact-layout {display:contents}
+.conversation .line {
+  flex:none; width:20px; height:20px; fill:none; stroke:currentColor;
+  stroke-width:1.45; stroke-linecap:round; stroke-linejoin:round;
+}
+.invitation {
+  position:relative; isolation:isolate; overflow:hidden; grid-area:1/1/2/-1;
+  background:#564d40; color:var(--ivory); display:flex; align-items:center;
+  padding:var(--top) 0 var(--bottom); min-height:clamp(640px,79svh,810px);
+}
+.garden,.garden::after {position:absolute;inset:0}
+.garden {z-index:-1}
+.garden img {width:100%; height:100%; object-fit:cover; object-position:center 54%}
+.garden::after {
+  content:"";
+  background:linear-gradient(90deg,rgba(15,31,32,.69),rgba(24,32,30,.56) 37%,rgba(25,29,26,.08) 70%,transparent),
+    linear-gradient(0deg,rgba(20,28,26,.28),transparent 65%);
+}
+.intro {padding-right:calc(var(--panel) + min(5vw,82px)); text-shadow:0 1px 8px #241e1838}
+.intro .eyebrow {color:var(--ivory)}
+.intro h1 {
+  margin:22px 0 23px;
+  font:400 clamp(42px,4.8vw,76px)/1.015 var(--serif);
+  text-wrap:balance; letter-spacing:-.05em;
+}
+.intro em {color:#f6ddc6}
+.intro p {max-width:52ch; font-size:clamp(14px,1.05vw,16px); line-height:1.76; margin:0; text-wrap:pretty}
+.quick-chat,.form-actions button {
+  display:inline-flex; align-items:center; justify-content:center; gap:13px;
+  border-radius:100px; min-height:50px; font:400 13px/1.35 Montserrat,Arial,sans-serif;
+  padding:0 21px; transition:color .24s, background-color .24s, border-color .24s, transform .2s;
+}
+.quick-chat {
+  margin-top:32px; border:1px solid #f9f6efaa;
+  background:#20312d24; backdrop-filter:blur(9px);
+}
+.quick-chat .line-diagonal {width:17px; margin-left:8px}
+.quick-chat .line-diagonal,.form-actions .line,.direct .line-diagonal {transition:transform .35s var(--ease)}
+
+/* Orçamento */
+.request,.contact-editor .request .form-step {
+  grid-column:3; grid-row:1; align-self:center; position:relative;
+  --pad:clamp(32px,3.2vw,48px);
+  padding:calc(var(--pad) - 4px) var(--pad) var(--pad);
+  margin:var(--top) 0 var(--bottom); min-width:0; scroll-margin-top:100px;
+  background:var(--ivory); border-radius:24px;
+  box-shadow:0 22px 64px #192a3026;
+}
+.request .eyebrow {font-size:10px; gap:10px; padding-right:95px; min-height:16px}
+.request .eyebrow::before {width:25px}
+.request h2,.direct h2:not(.sr-only) {
+  font:400 clamp(32px,2.82vw,41px)/1.04 var(--serif);
+  margin:19px 0 14px; letter-spacing:-.045em; text-wrap:balance; outline:none;
+}
+.request h2 em {color:var(--rust)}
+.request .form-progress {
+  position:absolute; top:calc(var(--pad) + 3px); right:var(--pad);
+  display:flex; gap:5px; width:80px; margin:0;
+}
+.request .form-progress span {position:relative; height:2px; background:var(--paper-2)}
+.request .form-progress span::before {
+  content:""; position:absolute; inset:0; background:var(--rust);
+  transform-origin:left; transform:scaleX(0); transition:transform .45s var(--ease);
+}
+.request .form-progress .active::before {transform:none}
+.request .form-step.active {animation:contact-in .48s var(--ease)}
+.request .field {
+  position:relative; display:block; min-width:0; margin:0;
+  --indent:34px; --control:clamp(68px,4.9vw,76px);
+}
+.request .field label {
+  position:absolute; left:var(--indent); top:calc(var(--control) - 38px);
+  font:400 14px/1.4 Montserrat,Arial,sans-serif; text-transform:none;
+  color:var(--body); letter-spacing:0; pointer-events:none;
+  transform-origin:left; transition:transform .22s ease,color .2s;
+}
+.request .field:is(:focus-within,.filled,:has(:autofill)) label {
+  color:var(--rust); transform:translateY(-21px) scale(.81);
+}
+.request .field .line {
+  pointer-events:none; position:absolute; left:0; top:calc(var(--control) - 38px);
+  width:19px; height:19px; color:var(--rust); stroke-width:1.3;
+}
+.request .field :is(input,select,textarea){
+  display:block; min-width:0; width:100%; height:var(--control);
+  padding:calc(var(--control) - 45px) 0 11px var(--indent);
+  font-size:15px; line-height:1.4;
+  background:transparent; border:0; border-bottom:1px solid #203d443d;
+  border-radius:0; box-shadow:none; outline:none;
+  transition:border-color .2s,box-shadow .2s; scroll-margin-top:124px;
+}
+.request .field :is(input,select,textarea):focus{
+  border-color:var(--rust); box-shadow:0 1px var(--rust);
+}
+.request .field [aria-invalid=true] {border-color:#a43519}
+.request .error,.unavailable {
+  display:block; font-size:12px; line-height:1.45; color:#9b341a; margin-top:5px;
+}
+.request .form-actions {align-items:center; margin-top:clamp(28px,2.5vw,40px)}
+.form-actions span:empty {display:none}
+.form-actions button {cursor:pointer; border:0}
+.form-actions .advance {flex:1; background-color:var(--rust); color:var(--ivory); gap:17px}
+.form-actions .advance:focus-visible {outline-color:var(--rust)}
+.form-actions .form-back {background:none; color:var(--ink); padding:0 6px 0 0; gap:8px}
+.request .form-step:last-child.active {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:20px;
+}
+.request .form-step:last-child > :not(:has(select)) {grid-column:1/-1}
+.request .form-step:last-child .field {--indent:0px; --control:64px}
+.request .field:has(select,textarea) label {color:var(--rust); transform:translateY(-21px) scale(.81)}
+.request .field label small {font-size:1em; color:var(--body)}
+.request .field select {appearance:none; padding-right:24px; text-overflow:ellipsis; cursor:pointer; font-size:14px}
+.request .field select:invalid {color:var(--body)}
+.request .field .line-chevron {left:auto; right:0; width:16px; color:var(--ink)}
+.request .field textarea {
+  resize:vertical; min-height:84px; padding-top:24px; font-size:14px;
+}
+.request .field textarea::placeholder {color:#586e6e; font-size:13px}
+
+/* Canais de contato */
+.direct {grid-column:1/-1; padding:clamp(46px,4.5vw,76px) 0 clamp(52px,5vw,84px)}
+.direct-links {
+  display:grid; grid-template-columns:.86fr 1.08fr 1.32fr;
+  margin-top:23px; padding-top:30px; border-top:1px solid var(--line);
+}
+.direct-links a {
+  display:flex; align-items:flex-start; gap:clamp(12px,1.42vw,22px); padding:4px 0;
+  transition:color .24s; min-width:0;
+}
+.direct-links a+a {padding-left:clamp(20px,2.6vw,42px); border-left:1px solid var(--line)}
+.direct-links a:not(:last-child) {padding-right:clamp(20px,2.6vw,42px)}
+.direct-links .line:first-child {color:var(--rust); width:30px; height:30px; stroke-width:1.18}
+.direct-links .line-diagonal {color:var(--rust); margin-left:auto; width:18px; height:18px}
+.link-text {display:grid; gap:8px; min-width:0}
+.link-label {font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--body)}
+.link-value {font:400 clamp(20px,1.76vw,27px)/1.12 var(--serif); letter-spacing:-.035em; overflow-wrap:anywhere}
+.direct-links a:last-child .link-value {font-size:clamp(18px,1.41vw,22px); text-wrap:pretty}
+.office {font-size:12px; color:var(--body); line-height:1.5}
+
+@media(hover:hover) and (pointer:fine) {
+  .quick-chat:hover {background:var(--ivory); border-color:var(--ivory); color:var(--ink)}
+  .quick-chat:hover .line-diagonal,.direct-links a:hover .line-diagonal {transform:translate(3px,-3px)}
+  .form-actions .advance:hover {background:var(--ink)}
+  .form-actions .advance:hover .line-arrow {transform:translateX(5px)}
+  .form-actions .advance:hover .line-diagonal {transform:translate(2px,-2px)}
+  .form-actions .form-back:hover .line {transform:translateX(-4px)}
+  .direct-links a:hover,.form-actions .form-back:hover {color:var(--rust)}
+}
+
+@media(min-width:881px) {
+  .direct-links a {position:relative}
+  .direct-links .link-label {padding-right:26px}
+  .direct-links .line-diagonal {position:absolute; right:0; top:4px}
+  .direct-links a:not(:last-child) .line-diagonal {right:clamp(18px,2.6vw,42px)}
+}
+@media(min-width:881px) and (max-width:1300px) {
+  .request .form-step:last-child.active {grid-template-columns:minmax(0,1fr)}
+  .request .form-step:last-child .field {--control:58px}
+}
+@keyframes contact-in {from {opacity:0; transform:translateY(16px)}}
+@keyframes garden-in {from {transform:scale(1.066)}}
+@keyframes pen {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference) {
+  .ready .garden img {animation:garden-in 14s cubic-bezier(.22,.59,.36,1)}
+  .ready .intro > *,.ready .request {animation:contact-in .84s var(--ease) backwards}
+  .ready .intro h1 {animation-delay:.06s}
+  .ready .intro p {animation-delay:.13s}
+  .ready .intro .quick-chat {animation-delay:.21s}
+  .ready .request {animation-delay:.16s}
+  .direct.seen .line:first-child path {
+    stroke-dasharray:1; animation:pen .94s var(--ease) backwards;
+  }
+  .direct.seen a:nth-child(2) .line path {animation-delay:.13s}
+  .direct.seen a:nth-child(3) .line path {animation-delay:.26s}
+}
+@media(prefers-reduced-motion:reduce) {
+  .conversation main *,.conversation main *::before {transition:none;animation:none}
+}
+@media(max-width:1150px) {
+  .intro h1 {font-size:4.86vw}
+  .direct-links {grid-template-columns:.85fr 1.15fr 1.26fr}
+  .direct-links a {gap:13px}
+  .direct-links .line:first-child {width:24px; height:24px}
+  .direct-links a+a {padding-left:18px}
+  .direct-links a:not(:last-child) {padding-right:18px}
+  .request .form-actions {gap:8px}
+  .form-actions button {padding-inline:14px; gap:9px; font-size:12px}
+  .form-actions .advance {gap:10px}
+}
+@media(max-height:780px) and (min-width:881px) {
+  .conversation main {--top:122px; --bottom:42px}
+  .invitation {min-height:620px}
+  .request {--pad:32px}
+  .request .field {--control:62px}
+  .request h2 {font-size:34px; margin:14px 0 8px}
+  .request .form-actions {margin-top:26px}
+}
+@media(max-width:880px) {
+  .conversation main {display:block}
+  .invitation {padding:148px 0 94px; min-height:0}
+  .intro {padding:0}
+  .intro h1 {font-size:clamp(39px,7.6vw,62px); margin:18px 0}
+  .garden::after {
+    background:linear-gradient(90deg,#14211fd1,#152c2b33),linear-gradient(0deg,#141e1c55,transparent);
+  }
+  .request {width:var(--column); margin:-40px auto 0; --pad:38px}
+  .request h2 {font-size:36px; text-wrap:pretty}
+  .request .field :is(input,select,textarea){font-size:16px}
+  .direct-links {display:block; padding-top:0}
+  .direct-links a,.direct-links a:not(:last-child),.direct-links a+a {
+    border-left:none; padding:24px 0; gap:18px; align-items:center;
+  }
+  .direct-links a+a {border-top:1px solid var(--line)}
+  .direct-links a:last-child {padding-bottom:0}
+  .link-text {gap:5px}
+  .link-value {font-size:23px}
+  .direct-links a:last-child .link-value {font-size:21px}
+}
+@media(max-width:600px) {
+  .invitation {padding:125px 0 77px}
+  .garden img {object-position:42% center}
+  .garden::after {background:linear-gradient(0deg,#142222a8 0%,#1a29299c 69%,#14222229)}
+  .intro h1 {font-size:10.65vw}
+  .intro p {line-height:1.65;font-size:13.5px}
+  .quick-chat {margin-top:24px; min-height:46px; font-size:12px; gap:10px; padding-inline:17px}
+  .conversation main .eyebrow {font-size:9.5px; letter-spacing:.165em; gap:10px}
+  .request {--pad:clamp(20px,6.5vw,32px); padding-top:var(--pad); border-radius:20px; margin-top:-32px}
+  .request .form-progress {top:calc(var(--pad) + 7px); width:58px}
+  .request .eyebrow {padding-right:64px}
+  .request h2 {font-size:clamp(28px,7.6vw,34px); margin:16px 0 9px; text-wrap:balance}
+  .request .field {--control:64px}
+  .request .form-step:last-child.active {grid-template-columns:minmax(0,1fr)}
+  .request .field select {font-size:16px}
+  .request .form-actions {gap:8px; margin-top:25px}
+  .form-actions .advance {padding:0 10px; gap:8px}
+  .form-actions .form-back {gap:5px; padding:0}
+  .form-actions .line {width:17px}
+  .direct {padding:40px 0 50px}
+  .direct-links {margin-top:17px}
+  .direct-links a,.direct-links a:not(:last-child),.direct-links a+a {gap:14px}
+  .direct-links a:last-child .link-value {font-size:20px}
+  .direct-links .line-diagonal {align-self:flex-start}
+}
+@media(max-width:365px) {
+  .request .form-actions {flex-wrap:wrap-reverse}
+  .request .form-actions button {flex-basis:100%}
+  .request .form-actions .form-back {min-height:36px}
+  .link-value {font-size:20px}
+}
+
+/* Dentro do editor, a segunda etapa fica logo abaixo da primeira, sem
+   aumentar a altura da foto nem alterar os caminhos dos textos salvos. */
+.contact-editor .request {display:contents}
+.contact-editor .request .form-progress {display:none}
+.contact-editor .request .form-step:last-child {
+  grid-row:2; margin-block:32px 0; border:1px solid var(--line);
+}
+.contact-editor .request .field label {pointer-events:auto; z-index:1}
+.contact-editor .intro h1 {font-style:italic; color:#f6ddc6}
+.contact-editor .intro h1::first-line {font-style:normal; color:var(--ivory)}
+.contact-editor .direct {grid-row:3}
+.contact-editor .direct p:not(:last-child) {
+  padding-top:18px; margin:20px 0 8px; border-top:1px solid var(--line);
+  font-size:11px; text-transform:uppercase; letter-spacing:.14em;
+}
+.contact-editor .direct :is(a,p:last-child) {
+  margin:0; font:400 22px/1.4 var(--serif); overflow-wrap:anywhere;
+}
+@media(max-width:880px) {
+  .contact-editor .request .form-step {--pad:inherit; width:var(--column); margin:-32px auto 0}
+  .contact-editor .channels .contact-layout {display:flex; flex-direction:column; gap:0}
+  .contact-editor .direct {order:1}
+}
