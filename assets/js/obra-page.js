@@ -11,31 +11,9 @@
     document.head.appendChild(runtime);
   }
 
-  const header=$('.site-header');
-  const toggle=$('.menu-toggle');
-  const mobile=$('.mobile-nav');
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const focusableSelector='a[href],area[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
   const dialogFocusables=dialog=>[...dialog.querySelectorAll(focusableSelector)].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
-
-  function closeMenu(){
-    mobile?.classList.remove('open');
-    toggle?.classList.remove('open');
-    toggle?.setAttribute('aria-expanded','false');
-    document.body.classList.remove('no-scroll');
-  }
-
-  toggle?.addEventListener('click',()=>{
-    const open=mobile?.classList.toggle('open');
-    toggle.classList.toggle('open',Boolean(open));
-    toggle.setAttribute('aria-expanded',open?'true':'false');
-    document.body.classList.toggle('no-scroll',Boolean(open));
-  });
-  $$('.mobile-nav a').forEach(link=>link.addEventListener('click',closeMenu));
-
-  const syncHeader=()=>header?.classList.toggle('scrolled',scrollY>18);
-  syncHeader();
-  addEventListener('scroll',syncHeader,{passive:true});
 
   const heroVideo=$('.obra-hero video');
   if(heroVideo){

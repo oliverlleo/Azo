@@ -66,41 +66,10 @@ function startHeroTyping(){
  typeLine();
 }
 
-// Loader 0-100 appears only on a direct homepage entry. Anchor navigation such as
-// index.html#metodo is navigation inside the site and must open immediately.
-const loader=$('.loader');
-const isHomePage=/\/(?:index\.html)?$/i.test(location.pathname);
-const enteredHomeViaAnchor=isHomePage && Boolean(location.hash);
-if(loader && isHomePage && !enteredHomeViaAnchor && !reduced){
- document.body.classList.add('is-loading');
- let n=0;
- const c=$('.loader__count');
- const timer=setInterval(()=>{
-  n=Math.min(100,n+Math.floor(Math.random()*13)+5);
-  if(c)c.textContent=String(n).padStart(3,'0')+'%';
-  if(n>=100)clearInterval(timer);
- },90);
- setTimeout(()=>{
-  loader.classList.add('done');
-  document.body.classList.remove('is-loading');
-  $('.hero')?.classList.add('scene-ready');
-  startHeroTyping();
- },1450);
-}else{
- if(loader)loader.style.display='none';
- document.body.classList.remove('is-loading');
- $('.hero')?.classList.add('scene-ready');
- startHeroTyping();
-}
-
-// Header
-addEventListener('scroll',()=>$('.site-header')?.classList.toggle('scrolled',scrollY>24),{passive:true});
-
-// mobile menu
-const mt=$('.menu-toggle'), mn=$('.mobile-nav');
-if(mt&&mn){if(!mn.id)mn.id='mobile-navigation';mt.setAttribute('aria-controls',mn.id)}
-mt?.addEventListener('click',()=>{const open=mn.classList.toggle('open');mt.classList.toggle('open',open);mt.setAttribute('aria-expanded',String(open));document.body.classList.toggle('no-scroll',open)});
-$$('.mobile-nav a').forEach(a=>a.addEventListener('click',()=>{mn?.classList.remove('open');mt?.classList.remove('open');document.body.classList.remove('no-scroll')}));
+// O componente de abertura acompanha a primeira tela das páginas públicas.
+document.body.classList.remove('is-loading');
+$('.hero')?.classList.add('scene-ready');
+startHeroTyping();
 
 // animated architectural background canvas
 const canvas=$('#ambient-canvas');

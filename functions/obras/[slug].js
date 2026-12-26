@@ -1,3 +1,4 @@
+import { siteNav, obraShortcuts } from '../../assets/js/obra-navegacao.mjs';
 const SUPABASE_URL = 'https://jjrsbbgnqfiezhokxbqz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8LlV4bOH3d_axQBQLlHVkA_arQl6nu-';
 const SITE_ORIGIN = 'https://www.azocc.com.br';
@@ -198,29 +199,40 @@ function render(row, allRows) {
   const overlay = Math.max(0, Math.min(80, Number(row.hero_overlay) || 34));
   const schema = structuredData(row, canonical, title, description, ogImage);
   const sectionLinks = obraSectionLinks(row);
+  const extraMenu = allRows.filter(item => item.show_in_menu).map(item =>
+    `<a href="/obras/${encodeURIComponent(item.slug)}/">${escapeHtml(item.menu_label || item.title)}</a>`
+  ).join('');
 
   return `<!doctype html><html lang="pt-BR"><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0d2f35">
     <title>${escapeHtml(title)}</title><meta name="description" content="${escapeHtml(description)}"><meta name="robots" content="${robots}"><link rel="canonical" href="${escapeHtml(canonical)}">
     <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:site_name" content="AZO Criação & Construção"><meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(description)}"><meta property="og:url" content="${escapeHtml(canonical)}">${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}<meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="/assets/css/site.css?v=20260821-1265-a11y"><link rel="stylesheet" href="/assets/css/obra-page.css?v=20260821-1265-a11y"><script type="application/ld+json">${safeJson(schema)}</script>
-  </head><body class="obra-page">
-    <header class="site-header obra-site-header"><a class="brand" href="/" aria-label="AZO — início"><img src="/assets/images/logo-azo.png" alt="AZO Criação & Construção" width="760" height="213"></a><nav class="nav" aria-label="Navegação desta obra">${sectionLinks}<a class="nav-cta" href="/contato.html">Solicite um contato</a></nav><button class="menu-toggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobile-navigation"><span></span></button></header>
-    <nav id="mobile-navigation" class="mobile-nav obra-mobile-nav" aria-label="Navegação desta obra">${sectionLinks}<a href="/contato.html">Solicite um contato</a><small>${escapeHtml(row.title || 'Obra AZO')}</small></nav>
+    <link rel="stylesheet" href="/assets/css/site.css?v=20260821-1265-a11y"><link rel="stylesheet" href="/assets/css/obra-page.css?v=20261225"><script type="application/ld+json">${safeJson(schema)}</script>
+  <link rel="stylesheet" href="/assets/css/abertura.css?v=1"><link rel="stylesheet" href="/assets/css/navegacao.css?v=1"><script defer src="/assets/js/navegacao.js?v=1"></script></head><body class="obra-page"><div id="abertura-azo" data-cms-ignore data-await="html" role="status" aria-label="Carregando a página" hidden></div><script src="/assets/js/abertura.js?v=1"></script>
+    ${siteNav(path => '/' + path, extraMenu)}
     <main>
       <section class="obra-hero"><div class="obra-hero__media">${heroMedia(row)}</div><div class="obra-hero__veil" style="opacity:${Math.max(.5, overlay / 60)}"></div><div class="obra-hero__blueprint"><svg viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true"><path d="M70 170H510V65H980V245H1530"/><path d="M170 805V515H615V335H1210V745H1515"/><rect x="280" y="190" width="620" height="420"/><path d="M900 190v420M280 400h620M540 190v210M690 400v210"/></svg></div><div class="obra-hero__orb"></div><div class="wrap obra-hero__content"><div class="obra-hero__eyebrow">${escapeHtml(row.eyebrow || 'Obra AZO')}</div><h1>${escapeHtml(row.title)}</h1><div class="obra-hero__bottom">${row.excerpt ? `<p class="obra-hero__intro">${escapeHtml(row.excerpt)}</p>` : '<div></div>'}${facts(row)}</div></div><a class="obra-scroll" href="${firstSection(row)}" aria-label="Conhecer a obra">↓</a></section>
+      ${obraShortcuts(sectionLinks)}
       ${gallerySection(row)}${story(row)}${servicesSection(row)}
       <section class="obra-cta" id="contato-obra"><div class="wrap"><div class="obra-cta__card obra-reveal"><h2>${escapeHtml(row.cta_title || 'Planejando uma obra?')}</h2><div><p>${escapeHtml(row.cta_text || 'Converse com a AZO sobre o seu terreno, imóvel ou obra.')}</p><a class="button" href="${escapeHtml(safeHref(row.cta_url))}">${escapeHtml(row.cta_label || 'Solicitar uma conversa')} <span class="arrow">↗</span></a></div></div></div></section>
       ${relatedSection(row, allRows)}
     </main>
     <footer class="footer"><div class="wrap"><div class="footer-grid"><div><img class="footer-logo" src="/assets/images/logo-azo.png" alt="AZO Criação & Construção"><p style="max-width:430px;margin-top:24px">Arquitetura, interiores e gestão de obras residenciais em Sorocaba — do conceito à entrega.</p></div><div><h4>Navegação</h4><a href="/servicos.html">Serviços</a><a href="/projetos.html">Projetos</a><a href="/obras/">Obras</a><a href="/sobre.html">Sobre a AZO</a><a href="/contato.html">Contato</a></div><div><h4>Contato</h4><a href="tel:+5515997180355">(15) 99718-0355</a><a href="mailto:contato@azocc.com.br">contato@azocc.com.br</a><p>Rua Horácio Cenci, 75 · Sorocaba/SP</p></div></div><div class="footer-bottom"><span>© 2026 AZO Criação & Construção</span><span>Projeto · compatibilização · obra</span></div></div></footer>
     <div class="obra-lightbox" role="dialog" aria-modal="true" aria-labelledby="obra-lightbox-title" aria-hidden="true" hidden><div class="obra-lightbox__top"><div><div id="obra-lightbox-title" class="obra-lightbox__title"></div><div class="obra-lightbox__count"></div></div><button class="obra-lightbox__close" aria-label="Fechar">×</button></div><div class="obra-lightbox__stage"><img alt=""></div><div class="obra-lightbox__controls"><button class="obra-lightbox__prev" aria-label="Imagem anterior">← Anterior</button><button class="obra-lightbox__next" aria-label="Próxima imagem">Próxima →</button></div></div>
-    <script src="/assets/js/obra-page.js?v=20260821-1265-a11y" defer></script>
+    <script src="/assets/js/obra-page.js?v=20261225" defer></script>
   </body></html>`;
 }
 
 function notFound() {
-  return new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Obra não encontrada | AZO</title><link rel="stylesheet" href="/assets/css/site.css"></head><body><main class="section"><div class="wrap"><div class="eyebrow">AZO</div><h1 class="section-title">Obra não encontrada.</h1><p class="section-copy">Este endereço não está disponível.</p><a class="button dark" href="/obras/">Conhecer obras →</a></div></main></body></html>`, {
+  return new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Obra não encontrada | AZO</title>
+    <link rel="stylesheet" href="/assets/css/site.css">
+    <link rel="stylesheet" href="/assets/css/abertura.css?v=1">
+    <link rel="stylesheet" href="/assets/css/navegacao.css?v=1">
+    <script defer src="/assets/js/navegacao.js?v=1"></script>
+  </head><body>
+    <div id="abertura-azo" data-cms-ignore data-await="html" role="status" aria-label="Carregando a página" hidden></div><script src="/assets/js/abertura.js?v=1"></script>
+    ${siteNav(path => '/' + path)}
+    <main class="section" style="padding-top:160px"><div class="wrap"><div class="eyebrow">AZO</div><h1 class="section-title">Obra não encontrada.</h1><p class="section-copy">Este endereço não está disponível.</p><a class="button dark" href="/obras/">Conhecer obras →</a></div></main></body></html>`, {
     status: 404,
     headers: { 'content-type': 'text/html; charset=UTF-8', 'cache-control': 'public, max-age=60', 'x-content-type-options': 'nosniff' }
   });

@@ -1,11 +1,4 @@
 /* Página inicial da AZO. Complementa site.css. */
-@font-face {
-  font-family: Montserrat;
-  src: url("../media/home/Montserrat-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-display: swap;
-}
-
 :root {
   /* Paleta RGB do manual, pág. 20 */
   --paper: #efe9e3;
@@ -29,7 +22,7 @@
 html.azo-luz[data-cms-pending="true"] :is(main,.site-header,.footer) {visibility:visible!important}
 html.azo-luz[data-cms-pending="true"] .hero__content {visibility:hidden}
 body { font:400 15px/1.65 Montserrat, Arial, sans-serif; -webkit-font-smoothing:antialiased }
-.page::before, .button::before, .nav-cta::before { content:none }
+.page::before, .button::before { content:none }
 .wrap { width:var(--column) }
 .section { padding:var(--vertical) 0 }
 .eyebrow, .hero__kicker {
@@ -47,49 +40,23 @@ body { font:400 15px/1.65 Montserrat, Arial, sans-serif; -webkit-font-smoothing:
   margin:0; max-width:52ch; color:var(--body);
   font-size:clamp(14px,1.04vw,16px); line-height:1.78;
 }
-.button, .nav-cta, .service-caption a, .project-open {
+.button, .service-caption a, .project-open {
   display:inline-flex; align-items:center; justify-content:center; gap:20px;
   padding:0 23px; min-height:49px; border-radius:99px;
   font:400 12.5px/1.25 Montserrat,Arial,sans-serif; letter-spacing:.005em;
   transition:background-color .24s,color .24s,border-color .24s,transform .16s var(--ease);
 }
-.button .arrow, .button svg, .nav-cta svg, .round-btn svg { display:block; flex:none }
+.button .arrow, .button svg, .round-btn svg { display:block; flex:none }
 .button .arrow { transition:transform .25s var(--ease) }
 .button, .about-teaser .button { border-color:#203d4473; color:var(--ink) }
-.button:active, button:active, .nav-cta:active { transform:scale(.975) }
+.button:active, button:active { transform:scale(.975) }
 a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-offset:4px }
 @media(hover:hover) and (pointer:fine) {
-  .button:hover, .about-teaser .button:hover, .nav-cta:hover {
+  .button:hover, .about-teaser .button:hover {
     background:var(--ink); border-color:var(--ink); color:var(--ivory)
   }
   .button:hover .arrow {transform:translateX(3px)}
 }
-
-/* Cápsula flutuante original, assinatura horizontal da AZO */
-.site-header {
-  top:18px;
-  width:min(calc(100% - 36px),1360px); height:74px; padding:0 14px 0 24px;
-  background:rgb(250 247 241 / 96%); color:var(--ink);
-  box-shadow:0 4px 28px rgb(26 29 23 / 9%); border:1px solid #fffcf44d;
-  transition:background-color .24s,box-shadow .24s,transform .28s var(--ease);
-}
-.site-header.scrolled {
-  height:74px; transform:translate(-50%,-4px);
-  background:rgb(249 246 239 / 95%); box-shadow:0 6px 26px rgb(31 50 45 / 10%)
-}
-.brand {width:150px}
-.nav {margin-left:auto; gap:28px}
-.nav a {font-size:13px; letter-spacing:0; font-weight:400; white-space:nowrap}
-.nav a:not(.nav-cta)::after { background:var(--rust); bottom:-4px }
-.nav-cta { background:var(--rust); color:var(--ivory); gap:18px; min-height:48px; padding:0 21px 0 24px }
-.menu-toggle {background:var(--rust)}
-.mobile-nav {
-  visibility:hidden; transition:transform .42s var(--ease), visibility .42s;
-  overflow-y:auto; padding-top:100px; align-content:safe center
-}
-.mobile-nav.open {visibility:visible}
-.mobile-nav a {font-size:clamp(27px,7.7vw,42px); letter-spacing:-.025em; line-height:1.15}
-.mobile-nav small {letter-spacing:.08em; font-size:10px}
 
 /* As fotos ocupam a seção de ponta a ponta. A luz se concentra na fachada. */
 .hero {
@@ -423,7 +390,6 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
 .footer-bottom a svg {display:block}
 @media (max-width:1150px){
   :root {--column:89%; --edge:5.5%}
-  .nav {gap:26px}
   .hero__copy {max-width:550px}
   .service-tab p {font-size:12.5px}
   .services-stage {gap:32px; grid-template-columns:1fr 1.4fr}
@@ -433,8 +399,6 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
   .about-grid {grid-template-columns:1.05fr 1fr}
 }
 @media (max-width:1050px){
-  .site-header,.site-header.scrolled {height:66px; padding:0 10px 0 26px}
-  .brand {width:112px}
   .hero__content {padding-top:180px}
   .hero h1 {font-size:clamp(46px,6vw,62px)}
   .tour-track {width:58px}
@@ -478,8 +442,6 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
   .hero__copy {font-size:13px; line-height:1.6}
   .hero .button {min-height:46px}
   .hero h1 {font-size:clamp(44px,min(4.7vw,7.55svh),60px)}
-  .site-header,.site-header.scrolled {height:66px; padding-right:10px}
-  .nav-cta {min-height:44px}
 }
 @media (max-width:880px){
   :root {--ticker-height:73px; --base:39px; --vertical:70px; --title:40px}
@@ -516,12 +478,6 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
     --base:29px; --ticker-height:72px; --edge:6%; --column:88%;
     --vertical:62px; --title:clamp(34px,8.9vw,44px);
   }
-  .site-header,.site-header.scrolled {
-    top:16px; width:calc(100% - 32px); height:58px; padding:0 8px 0 22px;
-  }
-  .site-header.scrolled {transform:translate(-50%,-5px)}
-  .brand {width:103px}
-  .menu-toggle {width:41px; height:41px}
   .eyebrow {font-size:10px; gap:11px}
   .section-title {margin:14px 0 18px}
   .hero__content {padding-top:clamp(170px,31svh,350px); padding-bottom:calc(var(--ticker-height) + var(--base) + 68px)}
