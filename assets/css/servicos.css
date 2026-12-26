@@ -907,3 +907,33 @@ body {
   .svc-hero__background img { object-position:57% center; }
   .inner-hero.svc-hero:has(.svc-hero__background) .inner-hero__content h1 { font-size:clamp(31px,8.2vw,54px); }
 }
+
+/* Em retrato o monograma e os círculos compartilham o centro da segunda linha. */
+@media (max-width:1050px), (orientation:portrait) {
+  .inner-hero.svc-hero:has(.svc-hero__background) {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .inner-hero.svc-hero:has(.svc-hero__background) .inner-hero__media {
+    --svc-logo-stage:clamp(224px,36vw,320px);
+    grid-column:1;
+    grid-row:2;
+    justify-self:center;
+    display:grid;
+    place-items:center;
+    inline-size:100%;
+    min-inline-size:0;
+    min-block-size:var(--svc-logo-stage);
+  }
+  .inner-hero.svc-hero:has(.svc-hero__background) .svc-hero__orbit {
+    inset:50% auto auto 50%;
+    transform:translate(-50%,-50%);
+    inline-size:min(var(--svc-logo-stage),100%);
+    block-size:auto;
+    aspect-ratio:1;
+  }
+  .inner-hero.svc-hero:has(.svc-hero__background) .azo-logo-motion {
+    justify-self:center;
+    align-self:center;
+    max-inline-size:100%;
+  }
+}
