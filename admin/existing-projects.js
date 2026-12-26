@@ -1,4 +1,4 @@
-import {loadCoverContext,builtinCoverPhotos,openCoverEditor} from './project-cover-editor.js?v=20261127-order';
+import {loadCoverContext,builtinCoverPhotos,openCoverEditor} from './project-cover-editor.js?v=20261226';
 import {BUILTIN_PROJECTS as BUILTINS,coverId,chooseCover,portfolioDetails} from '../assets/js/project-cover.mjs';
 import { auth, db, doc, getDoc, setDoc, deleteDoc, serverTimestamp, onAuthStateChanged } from '../assets/js/firebase-config.js';
 
@@ -28,7 +28,7 @@ function ensurePanel() {
     <div class="panel-head">
       <div><p class="eyebrow">Projetos que já estão no site</p><h3>Gerencie os projetos atuais</h3></div>
     </div>
-    <div class="notice" style="margin-top:0"><b>Aqui ficam os projetos que vieram com o site.</b> Você pode mudar o nome, o tipo, ocultar, mostrar novamente ou abrir diretamente as fotos daquele projeto.</div>
+    <div class="notice" style="margin-top:0"><b>Aqui ficam os projetos que vieram com o site.</b> Você pode mudar o nome, o tipo, ocultar, mostrar novamente ou editar as fotos e o vídeo de cada projeto.</div>
     <div id="existing-project-list" class="project-list"></div>`;
   const toolbar = view.querySelector('.toolbar');
   toolbar.after(panel);
@@ -77,7 +77,8 @@ function render() {
       </div>
       <div class="project-actions" style="flex-wrap:wrap;justify-content:flex-end">
         <button class="btn btn-ghost" type="button" data-existing-edit="${project.builtinKey}">Editar</button>
-        <button class="btn btn-ghost" type="button" data-existing-cover="${project.builtinKey}">Editar portfólio e capa</button><button class="btn btn-ghost" type="button" data-existing-photos="${project.builtinKey}">Gerenciar fotos</button><button class="btn btn-primary" type="button" data-existing-add="${project.builtinKey}">+ Adicionar fotos</button>
+        <button class="btn btn-ghost" type="button" data-existing-cover="${project.builtinKey}">Editar portfólio e capa</button>
+        <button type="button" class="btn btn-ghost" data-portfolio-video="builtin-${project.builtinKey}">Vídeo</button><button class="btn btn-ghost" type="button" data-existing-photos="${project.builtinKey}">Gerenciar fotos</button><button class="btn btn-primary" type="button" data-existing-add="${project.builtinKey}">+ Adicionar fotos</button>
         <button class="btn ${project.published ? 'btn-danger' : 'btn-primary'}" type="button" data-existing-toggle="${project.builtinKey}">${project.published ? 'Remover do site' : 'Mostrar novamente'}</button>
         ${project.hasOverride ? `<button class="btn btn-ghost" type="button" data-existing-restore="${project.builtinKey}">Voltar ao original</button>` : ''}
       </div>

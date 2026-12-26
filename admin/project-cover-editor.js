@@ -2,7 +2,7 @@ import {auth,db,collection,getDocs,storage,ref,uploadBytesResumable,getDownloadU
 import {readProjectPhotoVisibility,requirePhotoAdmin} from '../assets/js/project-photo-store.js';
 import {visibleProjectPhotos} from '../assets/js/project-photo-visibility.mjs';
 import {readProjectPresentation,saveProjectPresentation} from '../assets/js/project-cover-store.js';
-import {chooseCover,portfolioDetails,COVER_RATIOS} from '../assets/js/project-cover.mjs';
+import {chooseCover,portfolioDetails,COVER_RATIOS} from '../assets/js/project-cover.mjs?v=20261226';
 import {cropTravel,dragPosition} from '../assets/js/image-position.mjs';
 const $=(s,r=document)=>r.querySelector(s);
 export async function builtinCoverPhotos(key,visibility,assets){
@@ -64,7 +64,7 @@ export async function openCoverEditor({kind,id,title,photos,setting,fallback,ord
    </div>
    <div class="azo-cover-crop">
     <div class="azo-cover-fields">
-     <label>Formato da prévia<select name="format"><option value="featured">Destaque lado a lado</option><option value="wide">Destaque panorâmico</option><option value="carousel">Carrossel</option></select></label>
+     <label>Formato da prévia<select name="format"><option value="featured">Grade lado a lado</option><option value="wide">Grade panorâmica</option><option value="list">Lista</option></select></label>
     </div>
     <div class="azo-cover-frame"><img alt="Prévia da capa" draggable="false"></div>
     <p>Arraste a foto ou use os controles para ajustar o enquadramento.</p>
