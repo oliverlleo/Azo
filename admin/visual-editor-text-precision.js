@@ -40,7 +40,7 @@ function projectManaged(el){return Boolean(el?.closest('.project-info__name,.pro
 function editableNode(node,docu,x,y){
  if(node?.nodeType!==3 || !node.nodeValue.trim())return null;
  const parent=node.parentElement;
- if(parent?.closest('.hero,.atlas-hero')){
+ if(parent?.closest('.hero,.atlas-hero,.opening')){
   // O navegador pode apontar para o texto mais próximo mesmo clicando no fundo.
   const range=docu.createRange();
   range.selectNodeContents(node);
@@ -82,7 +82,7 @@ function textsInBlock(node){
 }
 function section(el){
  if(el?.closest('.site-header,.mobile-nav'))return'Menu principal';
- if(el?.closest('.hero,.inner-hero,.atlas-hero'))return'Topo da página';
+ if(el?.closest('.hero,.inner-hero,.atlas-hero,.opening'))return'Topo da página';
  if(el?.closest('.services'))return'Seção Serviços';
  if(el?.closest('.projects,.projects-grid'))return'Seção Projetos';
  if(el?.closest('.method'))return'Seção Como trabalhamos';
@@ -176,9 +176,21 @@ function showProject(key){
  watch.observe($('#view-projects'),{subtree:true,childList:true});
  setTimeout(()=>watch.disconnect(),8000);
 }
+function teamTarget(d,p){
+ if(pageId()!=='sobre')return null;
+ const hit=d.elementFromPoint(p.x,p.y);
+ if(!hit?.closest('#equipe'))return null;
+ return hit.closest('button,[data-member]');
+}
 function onMove(e){
  if(!e.target.closest?.('#ve3-glass'))return;
  const d=frameDoc(),p=point(e);if(!d||!p)return;
+ const person=teamTarget(d,p);
+ if(person){
+  e.stopImmediatePropagation();
+  badge(person.dataset.member?'Editar integrante':'Trocar integrante',e);
+  return;
+ }
  const node=textNodeAt(d,p.x,p.y);
  if(node?.parentElement&&!projectManaged(node.parentElement)){
   e.stopPropagation();e.stopImmediatePropagation();
@@ -194,6 +206,13 @@ function onMove(e){
 function onClick(e){
  if(!e.target.closest?.('#ve3-glass'))return;
  const d=frameDoc(),p=point(e);if(!d||!p)return;
+ const person=teamTarget(d,p);
+ if(person){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(person.dataset.member)document.dispatchEvent(new CustomEvent('azo:edit-member',{detail:person.dataset.member}));
+  else person.click();
+  return;
+ }
  const node=textNodeAt(d,p.x,p.y);
  if(node?.parentElement&&!projectManaged(node.parentElement)){
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();

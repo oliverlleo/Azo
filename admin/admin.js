@@ -1,4 +1,5 @@
 import {removeProjectVideo} from './portfolio-save.js';
+import {initTeam} from './team.js';
 import {registerProject,completedImages} from './project-registration.mjs?v=20261126-resume';
 import {saveQueue,loadQueue,removeQueue,listQueues} from './project-registration-local.js?v=20261126-resume';
 import {prepareImageUpload} from '../assets/js/image-upload.js?v=20261126-resume';
@@ -73,6 +74,7 @@ const viewMeta = {
   content: ['Conteúdo do site', 'Textos & títulos'],
   images: ['Firebase Storage', 'Todas as imagens'],
   projects: ['Portfólio', 'Projetos'],
+  team: ['Página Sobre', 'Equipe'],
   security: ['Acesso administrativo', 'Segurança']
 };
 
@@ -206,6 +208,7 @@ function navigate(view) {
   if (view === 'content') loadContentEditor();
   if (view === 'images') loadImages();
   if (view === 'projects') loadProjects();
+  if (view === 'team') teamView.load();
 }
 
 $$('.nav-item[data-view]').forEach(button => button.addEventListener('click', () => navigate(button.dataset.view)));
@@ -656,12 +659,9 @@ function uploadFile(file, storagePath, progressCallback) {
   });
 }
 
-$('#asset-file-input').addEventListener('change', async event => {
-  const file = event.target.files?.[0];
-  const path = state.pendingAssetPath;
-  if (!file || !path) return;
-  if (!file.type.startsWith('image/')) return toast('Escolha um arquivo de imagem.', 'error');
-  if (file.size > 30 * 1024 * 1024) return toast('A imagem deve ter no máximo 30 MB.', 'error');
+async function replaceAsset(path,file) {
+  if (!file.type.startsWith('image/')) throw Error('Escolha um arquivo de imagem.');
+  if (file.size > 30 * 1024 * 1024) throw Error('A imagem deve ter no máximo 30 MB.');
   const previous = state.assetOverrides.get(path);
   const folder = path.replace(/^assets\/images\//, '').split('/').slice(0, -1).map(safeStorageSegment).join('/');
   const storagePath = `site/assets/${folder ? folder + '/' : ''}${Date.now()}-${safeStorageSegment(file.name)}`;
@@ -683,11 +683,24 @@ $('#asset-file-input').addEventListener('change', async event => {
     await ensureImageData();
     renderAssets();
     if (isGalleryPhoto(path)) homeChanged();
-    toast(`${imageLabel(path)} substituída no Storage.`);
     setSync('Firebase conectado');
+    return uploaded.url;
+  } catch (error) {
+    setSync('Falha no upload', true);
+    throw error;
+  }
+}
+
+const teamView = initTeam({replaceAsset,toast});
+$('#asset-file-input').addEventListener('change', async event => {
+  const file = event.target.files?.[0];
+  const path = state.pendingAssetPath;
+  if (!file || !path) return;
+  try {
+    await replaceAsset(path,file);
+    toast(`${imageLabel(path)} substituída no Storage.`);
   } catch (error) {
     toast(error.message || 'Falha no upload da imagem.', 'error');
-    setSync('Falha no upload', true);
   }
 });
 
