@@ -237,6 +237,9 @@ body {
   background: var(--ivory);
   overflow: hidden;
 }
+.svc-frentes {
+  padding-top: clamp(48px, 5vw, 72px);
+}
 @media (min-width: 881px) {
   .svc-frentes::before,
   .detail-how::before {
@@ -260,14 +263,16 @@ body {
 }
 .svc-frentes .sticky-label {
   position: static;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .svc-frentes .prose h2 {
-  margin: 0 0 clamp(40px, 4.5vw, 64px);
-  max-width: 780px;
-  font: 400 var(--title)/1.04 var(--serif);
-  letter-spacing: -.046em;
-  color: var(--ink);
+  margin: 0 0 clamp(32px, 3.6vw, 44px);
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+  font: 400 clamp(16px, 1.25vw, 19px)/1.6 var(--sans);
+  letter-spacing: -.005em;
+  color: var(--body);
+  max-width: 100%;
 }
 .svc-frentes .feature-list {
   margin-top: 0;
@@ -477,8 +482,8 @@ body {
 }
 .detail-how__head h2 {
   margin: 18px 0 0;
-  font: 400 var(--title)/1.04 var(--serif);
-  letter-spacing: -.046em;
+  font: 400 clamp(28px, 2.55vw, 40px)/1.12 var(--serif);
+  letter-spacing: -.036em;
   text-wrap: balance;
   color: var(--ink);
 }
