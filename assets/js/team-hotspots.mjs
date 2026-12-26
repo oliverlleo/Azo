@@ -45,7 +45,32 @@ export function renderTeamHotspots(doc,items){
  const host=img.closest('.about-media,.inner-hero');
  if(!host)return;
  const style=doc.createElement('style');
- style.textContent='.azo-team-hotspots{position:absolute;inset:0;z-index:1;pointer-events:none}.about-media>.azo-team-hotspots,.inner-hero>.azo-team-hotspots{z-index:3}.azo-team-hotspots button{position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;border-radius:10px;padding:0;touch-action:manipulation}.azo-team-hotspots button:focus-visible{outline:2px solid #d5c0a6;outline-offset:-2px}.azo-team-label{position:absolute;pointer-events:none;max-width:calc(100% - 20px);width:max-content;background:#0d2f35;color:#fff;border:1px solid #d5c0a6;border-radius:12px;padding:10px 16px;box-shadow:0 8px 26px #071b1f55;z-index:2;text-align:center;line-height:1.2}.azo-team-label[hidden],.azo-team-label [hidden],.azo-team-hotspots button[hidden]{display:none!important}.azo-team-label strong{display:block;font:400 1.15rem Georgia,serif;overflow-wrap:anywhere}.azo-team-label small{display:block;color:#d5c0a6;font:600 .68rem system-ui;margin-top:4px;overflow-wrap:anywhere}.azo-team-label:after{content:"";position:absolute;left:var(--arrow,50%);bottom:-5px;width:8px;height:8px;background:#0d2f35;border-right:1px solid #d5c0a6;border-bottom:1px solid #d5c0a6;transform:translateX(-50%) rotate(45deg)}.azo-team-label[data-below]:after{top:-5px;bottom:auto;transform:translateX(-50%) rotate(225deg)}';
+ style.textContent=`
+  .azo-team-hotspots {position:absolute;inset:0;z-index:1;pointer-events:none}
+  .about-media>.azo-team-hotspots,.inner-hero>.azo-team-hotspots {z-index:3}
+  .azo-team-hotspots button {position:absolute;pointer-events:auto;cursor:pointer;background:transparent;border:0;border-radius:10px;padding:0;touch-action:manipulation}
+  .azo-team-hotspots button:focus-visible {outline:2px solid #f9f6ef;outline-offset:-3px}
+  .azo-team-label[hidden],.azo-team-label [hidden],.azo-team-hotspots button[hidden] {display:none!important}
+  .azo-team-label {
+    position:absolute;pointer-events:none;z-index:2;
+    display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:9px;
+    width:max-content;max-width:min(22rem,calc(100% - 28px));padding:10px 18px 10px 15px;
+    color:#203d44;background:#f9f6ef;border:1px solid #ffffff80;border-radius:26px;
+    box-shadow:0 4px 18px rgb(24 34 32 / 14%),0 1px 4px rgb(24 34 32 / 5%);
+    text-align:left;overflow-wrap:anywhere
+  }
+  .azo-team-label::before {content:"✦";grid-row:1/3;color:#9b5029;font:400 15px/1 Georgia,serif}
+  .azo-team-label strong {font:400 19px/1.14 Georgia,"Times New Roman",serif;letter-spacing:-.03em}
+  .azo-team-label small {font:400 11px/1.35 Montserrat,Arial,sans-serif;color:#845033;margin-top:3px}
+  @media (max-width:680px) {
+    .azo-team-label {padding:8px 14px 8px 12px;column-gap:7px;border-radius:21px}
+    .azo-team-label::before {font-size:13px}
+    .azo-team-label strong {font-size:17px}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .azo-team-label {animation:azo-name-in .24s cubic-bezier(.22,1,.36,1) both}
+    @keyframes azo-name-in {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  }`;
  doc.head.append(style);
  const layer=doc.createElement('div');layer.className='azo-team-hotspots';layer.setAttribute('data-cms-ignore','');
  const label=doc.createElement('div');label.className='azo-team-label';label.hidden=true;label.id='azo-team-person-label';label.setAttribute('role','tooltip');
@@ -72,8 +97,14 @@ export function renderTeamHotspots(doc,items){
    const p=visibleArea(g,e.a);e.button.hidden=!p;if(!p){if(current===e)hide();continue}
    Object.assign(e.button.style,{left:(p.left-h.left)*sx+'px',top:(p.top-h.top)*sy+'px',width:p.width*sx+'px',height:p.height*sy+'px'});
   }
-  if(current&&!label.hidden){const b=current.button,center=b.offsetLeft+b.offsetWidth/2,l=clamp(center-label.offsetWidth/2,10,Math.max(10,layer.clientWidth-label.offsetWidth-10)),above=b.offsetTop-label.offsetHeight-9,below=above<8;
-   label.toggleAttribute('data-below',below);label.style.left=l+'px';label.style.top=clamp(below?b.offsetTop+b.offsetHeight+9:above,8,Math.max(8,layer.clientHeight-label.offsetHeight-8))+'px';label.style.setProperty('--arrow',clamp(center-l,10,label.offsetWidth-10)+'px');
+  if(current&&!label.hidden){
+   const b=current.button,w=layer.clientWidth,h=layer.clientHeight;
+   const pad=w<470?12:18,center=b.offsetLeft+b.offsetWidth/2;
+   const last=h-label.offsetHeight-pad,below=b.offsetTop+b.offsetHeight+8;
+   // Keep full-length portraits aligned at the base. Small markers can use space above.
+   const top=below>last && b.offsetHeight<h/2 ? b.offsetTop-label.offsetHeight-8 : below;
+   label.style.left=clamp(center-label.offsetWidth/2,pad,w-label.offsetWidth-pad)+'px';
+   label.style.top=clamp(top,pad,last)+'px';
   }
  }
  // Track the crop even during the existing hero breathing animation.
