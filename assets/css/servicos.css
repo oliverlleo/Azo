@@ -1,0 +1,797 @@
+/* Páginas de Serviços da AZO (servicos, projeto-arquitetonico, interiores, gestao-de-obras).
+   Complementa site.css sem alterar navegacao.css nem abertura.css. */
+:root {
+  --paper: #efe9e3;
+  --paper-2: #dedbd5;
+  --ivory: #f9f6ef;
+  --ink: #203d44;
+  --rust: #9b5029;
+  --body: #43595b;
+  --pale: #f5deca;
+  --line: rgb(32 61 68 / 18%);
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: Montserrat, Arial, sans-serif;
+  --max: 1320px;
+  --column: min(85%, var(--max));
+  --edge: max(7.5%, (100% - var(--max)) / 2);
+  --vertical: clamp(72px, 7vw, 112px);
+  --title: clamp(40px, 3.85vw, 62px);
+  --round: 16px;
+  --gutter: clamp(22px, 2.4vw, 40px);
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+.ambient,
+.page::before,
+.button::before { display: none; content: none; }
+.page { z-index: auto; }
+
+.wrap { width: var(--column); }
+.section { padding: var(--vertical) 0; position: relative; }
+
+.eyebrow {
+  font: 400 10.5px/1.6 var(--sans);
+  gap: 15px;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+  color: var(--rust);
+}
+.eyebrow::before { width: 36px; flex: none; }
+
+.section-title {
+  margin: 18px 0 22px;
+  font: 400 var(--title)/1.04 var(--serif);
+  letter-spacing: -.046em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.section-copy {
+  margin: 0;
+  max-width: 54ch;
+  color: var(--body);
+  font-size: clamp(14px, 1.04vw, 16px);
+  line-height: 1.78;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 0 23px;
+  min-height: 49px;
+  border-radius: 99px;
+  border: 1px solid #203d4473;
+  color: var(--ink);
+  font: 400 12.5px/1.25 var(--sans);
+  letter-spacing: .005em;
+  transition: background-color .24s, color .24s, border-color .24s, transform .16s var(--ease);
+}
+.button .arrow,
+.button svg { display: block; flex: none; }
+.button .arrow { transition: transform .25s var(--ease); }
+.button:active { transform: scale(.975); }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+  .button:hover .arrow { transform: translateX(3px); }
+}
+
+[data-rise] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 420ms ease-out, transform 560ms var(--ease);
+}
+[data-rise].arrived { opacity: 1; transform: none; }
+
+/* =====================================================================
+   1. PÁGINA SERVIÇOS — Abertura clara com Logo Vetorial Animado sem moldura
+   ===================================================================== */
+.inner-hero.svc-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 0;
+  background: var(--paper);
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(260px, .85fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 96px);
+  padding: clamp(144px, 15.5svh, 194px) var(--edge) clamp(68px, 8vw, 114px);
+  border-bottom: 1px solid var(--line);
+}
+.inner-hero.svc-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 68% at 20% 42%, #fbf8f2 0%, transparent 68%),
+    radial-gradient(ellipse 52% 66% at 82% 52%, rgb(155 80 41 / 11%) 0%, rgb(195 158 117 / 14%) 42%, transparent 74%),
+    linear-gradient(125deg, #f5f0e8 0%, #efe9e3 54%, #e7ddd1 100%);
+}
+.inner-hero.svc-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: none;
+  background-image:
+    linear-gradient(to right, rgb(32 61 68 / 4.5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(32 61 68 / 4.5%) 1px, transparent 1px);
+  background-size: 96px 96px;
+  -webkit-mask-image: radial-gradient(ellipse 46% 68% at 76% 52%, #000 18%, rgba(0, 0, 0, .28) 52%, transparent 76%);
+  mask-image: radial-gradient(ellipse 46% 68% at 76% 52%, #000 18%, rgba(0, 0, 0, .28) 52%, transparent 76%);
+}
+
+.svc-hero__axes {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.svc-hero__axes::before,
+.svc-hero__axes::after {
+  content: "";
+  position: absolute;
+}
+.svc-hero__axes::before {
+  left: 0;
+  right: 0;
+  top: 56%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, transparent 44%, rgb(155 80 41 / 18%) 70%, rgb(155 80 41 / 18%) 92%, transparent 100%);
+  transform-origin: right;
+  animation: azoAxisX 1.4s var(--ease) both;
+}
+.svc-hero__axes::after {
+  top: 0;
+  bottom: 0;
+  right: 26%;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, rgb(155 80 41 / 16%) 22%, rgb(155 80 41 / 16%) 78%, transparent 100%);
+  transform-origin: top;
+  animation: azoAxisY 1.4s var(--ease) .15s both;
+}
+@keyframes azoAxisX { from { transform: scaleX(0); opacity: 0; } to { transform: scaleX(1); opacity: 1; } }
+@keyframes azoAxisY { from { transform: scaleY(0); opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
+
+.inner-hero.svc-hero .inner-hero__content {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  margin: 0;
+  position: relative;
+  z-index: 2;
+}
+.inner-hero.svc-hero .eyebrow { color: var(--rust); }
+.inner-hero.svc-hero h1 {
+  margin: 18px 0 22px;
+  font: 400 clamp(42px, 4.55vw, 72px)/1.04 var(--serif);
+  letter-spacing: -.046em;
+  color: var(--ink);
+  max-width: 16ch;
+}
+.inner-hero.svc-hero p {
+  margin: 0;
+  max-width: 50ch;
+  color: var(--body);
+  font-size: clamp(14px, 1.04vw, 16px);
+  line-height: 1.78;
+}
+
+.inner-hero.svc-hero .inner-hero__media {
+  position: relative;
+  inset: auto;
+  opacity: 1;
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.svc-hero__orbit {
+  position: absolute;
+  width: clamp(270px, 28vw, 390px);
+  height: clamp(270px, 28vw, 390px);
+  pointer-events: none;
+  opacity: .75;
+}
+.svc-hero__orbit circle {
+  fill: none;
+  stroke: rgb(155 80 41 / 22%);
+  stroke-width: 1;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: azoOrbitDraw 1.8s var(--ease) .25s forwards;
+}
+.svc-hero__orbit circle:last-child {
+  stroke: rgb(32 61 68 / 9%);
+  animation-delay: .45s;
+}
+@keyframes azoOrbitDraw { to { stroke-dashoffset: 0; } }
+
+.azo-logo-motion {
+  position: relative;
+  z-index: 1;
+  width: clamp(210px, 21.5vw, 290px);
+  height: auto;
+  aspect-ratio: 224 / 232;
+  fill: var(--ink);
+  overflow: visible;
+  display: block;
+}
+
+/* Seção Três frentes principais (servicos.html) */
+.svc-frentes,
+.detail-how {
+  background: var(--ivory);
+  overflow: hidden;
+}
+@media (min-width: 881px) {
+  .svc-frentes::before,
+  .detail-how::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: min(44vw, 660px);
+    height: min(25vw, 340px);
+    right: -4%;
+    top: -3%;
+    background: url("../media/home/estampa-terracota.png") 50% 50% / 95% auto no-repeat;
+    opacity: .12;
+    transform: rotate(-13deg);
+    -webkit-mask-image: radial-gradient(ellipse at 85% 7%, #000 26%, transparent 72%);
+    mask-image: radial-gradient(ellipse at 85% 7%, #000 26%, transparent 72%);
+  }
+}
+
+.svc-frentes .content-grid {
+  display: block;
+}
+.svc-frentes .sticky-label {
+  position: static;
+  margin-bottom: 14px;
+}
+.svc-frentes .prose h2 {
+  margin: 0 0 clamp(40px, 4.5vw, 64px);
+  max-width: 780px;
+  font: 400 var(--title)/1.04 var(--serif);
+  letter-spacing: -.046em;
+  color: var(--ink);
+}
+.svc-frentes .feature-list {
+  margin-top: 0;
+  border-top: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.svc-frentes .feature-item {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-bottom: 0;
+  min-width: 0;
+}
+.feature-media {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--round);
+  aspect-ratio: 4 / 3;
+  background: var(--paper-2);
+}
+.feature-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .85s var(--ease);
+}
+.feature-media__pill {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  padding: 11px 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 44px;
+  font-size: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity .22s, transform .28s var(--ease);
+}
+.feature-media__pill svg { color: var(--rust); width: 15px; height: 15px; }
+
+.svc-frentes .feature-item__copy {
+  position: relative;
+  padding-top: 22px;
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.svc-frentes .feature-item__copy::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .48s var(--ease);
+}
+.svc-frentes .feature-item b {
+  display: block;
+  font: 400 10.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .16em;
+  color: var(--rust);
+  margin-bottom: 12px;
+}
+.svc-frentes .feature-item h3 {
+  margin: 0 0 12px;
+  font: 400 clamp(24px, 2vw, 31px)/1.12 var(--serif);
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.svc-frentes .feature-item h3 a {
+  display: inline;
+  transition: color .24s;
+}
+.svc-frentes .feature-item p {
+  margin: 0 0 20px;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--body);
+}
+.feature-more {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  transition: color .22s;
+}
+.feature-more svg {
+  color: var(--rust);
+  transition: transform .3s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .svc-frentes .feature-item:hover .feature-media img { transform: scale(1.045); }
+  .svc-frentes .feature-item:hover .feature-media__pill { opacity: 1; transform: none; }
+  .svc-frentes .feature-item:hover .feature-item__copy::before { transform: scaleX(1); }
+  .svc-frentes .feature-item:hover h3 a,
+  .svc-frentes .feature-item:hover .feature-more { color: var(--rust); }
+  .svc-frentes .feature-item:hover .feature-more svg { transform: translate(3px, -3px); }
+}
+
+/* =====================================================================
+   2–4. PÁGINAS REDIRECIONADAS (Arquitetônico, Interiores, Gestão de Obras)
+   ===================================================================== */
+.inner-hero:not(.svc-hero) {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(500px, 68svh, 780px);
+  background: var(--ink);
+  color: var(--ivory);
+  display: flex;
+  align-items: end;
+  padding: 152px 0 clamp(46px, 6svh, 80px);
+  overflow: hidden;
+}
+.inner-hero:not(.svc-hero) .inner-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 1;
+  overflow: hidden;
+}
+.inner-hero:not(.svc-hero) .inner-hero__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  animation: azoDrift 10s ease-out both;
+}
+@keyframes azoDrift {
+  from { transform: scale(1.01); }
+  to { transform: scale(1.075); }
+}
+.inner-hero:not(.svc-hero)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgba(11, 23, 21, .68), transparent 72%),
+    linear-gradient(75deg, rgba(12, 28, 27, .54), transparent 65%);
+}
+.inner-hero:not(.svc-hero) .inner-hero__content {
+  animation: azoEnter .76s var(--ease) both;
+}
+@keyframes azoEnter {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+.return-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 26px;
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: rgb(249 246 239 / 84%);
+  transition: color .2s;
+}
+.return-link svg { width: 16px; height: 16px; color: var(--pale); transition: transform .22s var(--ease); }
+.return-link:hover { color: #fff; }
+.return-link:hover svg { transform: translateX(-3px); }
+
+.inner-hero:not(.svc-hero) .eyebrow { color: var(--ivory); }
+.inner-hero:not(.svc-hero) h1 {
+  margin: 15px 0 18px;
+  font: 400 clamp(44px, 4.75vw, 76px)/1.02 var(--serif);
+  letter-spacing: -.048em;
+  font-style: italic;
+  color: var(--pale);
+  max-width: 18ch;
+}
+.inner-hero:not(.svc-hero) h1::first-line {
+  font-style: normal;
+  color: var(--ivory);
+}
+.inner-hero:not(.svc-hero) p {
+  margin: 0;
+  font-size: clamp(13.5px, 1.04vw, 16px);
+  line-height: 1.68;
+  width: min(560px, 64%);
+  color: rgb(255 250 244 / 88%);
+}
+
+/* Seção Como funciona — Topo equilibrado 2 colunas + Etapas 4 colunas */
+.detail-how__head {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: clamp(28px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(44px, 5vw, 72px);
+}
+.detail-how__head h2 {
+  margin: 18px 0 0;
+  font: 400 var(--title)/1.04 var(--serif);
+  letter-spacing: -.046em;
+  text-wrap: balance;
+  color: var(--ink);
+}
+.detail-how .feature-list {
+  margin-top: 0;
+  border-top: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+}
+.detail-how .feature-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding: 26px clamp(18px, 2vw, 34px) 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  border-inline-start: 1px solid var(--line);
+}
+.detail-how .feature-item:first-child {
+  border-inline-start: 0;
+  padding-left: 0;
+}
+.detail-how .feature-item:last-child { padding-right: 0; }
+.detail-how .feature-item::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--rust);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .65s var(--ease) var(--stagger, 0ms);
+}
+.detail-how .feature-list.arrived .feature-item::before { transform: scaleX(1); }
+.detail-how .feature-item:nth-child(2) { --stagger: 90ms; }
+.detail-how .feature-item:nth-child(3) { --stagger: 180ms; }
+.detail-how .feature-item:nth-child(4) { --stagger: 270ms; }
+.detail-how .feature-item b {
+  display: block;
+  font: 400 10.5px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .17em;
+  color: var(--rust);
+  margin-bottom: 22px;
+}
+.detail-how .feature-item h3 {
+  margin: 0 0 12px;
+  font: 400 clamp(22px, 1.85vw, 29px)/1.12 var(--serif);
+  letter-spacing: -.035em;
+  color: var(--ink);
+}
+.detail-how .feature-item p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: var(--body);
+}
+
+/* Seção Projetos relacionados (idêntica a portfolio.css, 100% compatível com project-overrides.js) */
+.detail-related {
+  background:
+    radial-gradient(ellipse 60% 55% at 18% 20%, #faf7f0 0%, transparent 65%),
+    var(--paper);
+}
+.section-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 38px;
+}
+.section-line::after {
+  content: "";
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+  align-self: center;
+}
+.section-line h2 {
+  margin: 0;
+  font: 400 clamp(34px, 3.5vw, 56px)/1.04 var(--serif);
+  letter-spacing: -.045em;
+  color: var(--ink);
+}
+.section-line span {
+  order: 1;
+  align-self: center;
+  color: var(--rust);
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.detail-related .case-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 3.6vw, 54px) var(--gutter);
+  margin-top: 0;
+}
+.detail-related .case-card {
+  position: relative;
+  min-height: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: block;
+  min-width: 0;
+}
+.detail-related .case-card::after { content: none; }
+.case-card__media {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--round);
+  aspect-ratio: 1.65;
+  background: var(--paper-2);
+  display: block;
+}
+.detail-related .case-card img {
+  position: static;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .85s var(--ease);
+}
+.case-card__pill {
+  position: absolute;
+  bottom: 18px;
+  right: 18px;
+  padding: 12px 17px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-radius: 44px;
+  font-size: 12px;
+  background: var(--ivory);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(7px);
+  transition: opacity .22s, transform .28s var(--ease);
+}
+.case-card__pill svg { color: var(--rust); width: 16px; height: 16px; }
+.detail-related .case-card__text {
+  position: static;
+  display: flex;
+  align-items: center;
+  padding-top: 18px;
+  gap: 18px;
+}
+.detail-related .case-card h3 {
+  margin: 0;
+  font: 400 clamp(28px, 2.35vw, 39px)/1.05 var(--serif);
+  letter-spacing: -.04em;
+  color: var(--ink);
+}
+.detail-related .case-card p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--body);
+}
+.case-card__corner {
+  margin-left: auto;
+  display: flex;
+  color: var(--rust);
+  transition: transform .3s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .detail-related .case-card:hover img { transform: scale(1.045); }
+  .detail-related .case-card:hover .case-card__pill { opacity: 1; transform: none; }
+  .detail-related .case-card:hover .case-card__corner { transform: translate(3px, -3px); }
+}
+
+/* =====================================================================
+   CTA TERRACOTA + FOOTER PETRÓLEO + LIGHTBOX (Idênticos a home.css / portfolio.css)
+   ===================================================================== */
+.cta {
+  background: var(--rust);
+  color: var(--ivory);
+  padding-block: clamp(76px, 7.5vw, 124px);
+}
+.cta::before { pointer-events: none; }
+.cta-inner {
+  grid-template-columns: 1.15fr .85fr;
+  align-items: center;
+  gap: 6vw;
+}
+.cta h2 {
+  font: 400 clamp(46px, 5vw, 80px)/1.02 var(--serif);
+  letter-spacing: -.048em;
+  margin: 0;
+  color: var(--ivory);
+}
+.cta p {
+  margin: 0;
+  line-height: 1.75;
+  font-size: clamp(14px, 1.08vw, 16px);
+  color: var(--ivory);
+}
+.cta .button {
+  margin-top: 22px;
+  color: var(--ink);
+  background: var(--ivory);
+  border-color: var(--ivory);
+}
+.cta .button .arrow { color: var(--rust); }
+@media (hover: hover) and (pointer: fine) {
+  .cta .button:hover { color: var(--ink); background: #efdfce; border-color: #efdfce; }
+}
+
+.footer {
+  position: relative;
+  background: #203d44;
+  color: var(--ivory);
+}
+.footer-grid {
+  grid-template-columns: 1.2fr .65fr .96fr;
+  gap: 6vw;
+}
+.footer h4 {
+  opacity: 1;
+  color: #efceae;
+  font-size: 10px;
+  font-weight: 400;
+}
+.footer a,
+.footer p {
+  font-weight: 400;
+  color: var(--paper);
+  font-size: 13px;
+}
+.footer-logo { width: 152px; }
+.footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.footer-bottom {
+  align-items: center;
+  margin-top: 42px;
+  color: #d3d7d3;
+  gap: 15px;
+}
+.footer-bottom a {
+  margin: 0;
+  border: 1px solid #efe9e360;
+  padding: 10px;
+  border-radius: 50%;
+}
+.footer-bottom a svg { display: block; }
+
+.lightbox {
+  background: #0b1c1cf7;
+}
+.lightbox__title {
+  font: 400 clamp(22px, 2vw, 34px)/1.2 var(--serif);
+}
+
+/* =====================================================================
+   RESPONSIVIDADE
+   ===================================================================== */
+@media (max-width: 1150px) {
+  :root { --column: 89%; --edge: 5.5%; }
+}
+@media (max-width: 1050px) {
+  .inner-hero.svc-hero {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .inner-hero.svc-hero .inner-hero__media {
+    grid-column: 1;
+    grid-row: 2;
+    justify-content: flex-start;
+  }
+  .svc-frentes .feature-list {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .detail-how__head {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .detail-how .feature-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 0;
+  }
+  .detail-how .feature-item { padding: 24px 24px 10px; }
+  .detail-how .feature-item:nth-child(odd) { border-inline-start: 0; padding-left: 0; }
+  .detail-how .feature-item:nth-child(even) { padding-right: 0; }
+  .cta-inner { grid-template-columns: 1fr; gap: 28px; }
+  .footer-grid { gap: 34px; grid-template-columns: 1.1fr .78fr 1fr; }
+  .footer-grid > div:first-child { grid-column: auto; }
+}
+@media (max-width: 680px) {
+  :root { --column: min(calc(100% - 32px), var(--max)); --edge: 16px; --round: 12px; --vertical: 64px; }
+  .inner-hero.svc-hero { padding: 116px var(--edge) 54px; }
+  .inner-hero.svc-hero h1 { font-size: clamp(36px, 10vw, 48px); }
+  .azo-logo-motion { width: 156px; }
+  .svc-hero__orbit { width: 224px; height: 224px; }
+  .inner-hero:not(.svc-hero) { min-height: clamp(470px, 66svh, 620px); padding: 124px 0 42px; }
+  .inner-hero:not(.svc-hero) h1 { font-size: clamp(36px, 9.8vw, 50px); margin: 12px 0 15px; }
+  .inner-hero:not(.svc-hero) p { width: 100%; font-size: 13px; }
+  .detail-how .feature-list { grid-template-columns: 1fr; gap: 0; }
+  .detail-how .feature-item,
+  .detail-how .feature-item:nth-child(even) { border-inline-start: 0; padding: 22px 0; }
+  .detail-related .case-grid { grid-template-columns: 1fr; gap: 32px; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { display: flex; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-rise] { opacity: 1; transform: none; }
+  .detail-how .feature-item::before { transform: scaleX(1); }
+}
