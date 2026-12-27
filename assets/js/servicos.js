@@ -116,7 +116,9 @@
     }
   }
 
+  const hideMark = matchMedia('(max-width:1050px), (orientation:portrait)');
   function playOnce() {
+    if (hideMark.matches) return;
     if (reduceMotion || inVisualEditor) {
       svgEl.innerHTML = buildEncaixe(1);
       return;
@@ -151,6 +153,105 @@
     }, 6500);
   }
 
-  startWhenVisible();
+  if (!hideMark.matches) startWhenVisible();
+  hideMark.addEventListener('change', () => {
+    if (hideMark.matches) {
+      cancelAnimationFrame(raf);
+      svgEl.replaceChildren();
+    } else startWhenVisible();
+  });
   svgEl.closest('.inner-hero__media')?.addEventListener('click', playOnce);
+})();
+
+// As abas reutilizam os três artigos, preservando os campos e a ordem do editor.
+(() => {
+  const tabs = document.querySelector('.svc-frentes .frentes-tabs');
+  if (!tabs) return;
+  const list = document.querySelector('.svc-frentes .feature-list');
+  const controls = document.querySelector('.svc-frentes .frentes-arrows');
+  const status = controls.querySelector('[role=status]');
+  const articles = [...list.querySelectorAll('.feature-item')];
+  const count = articles.length;
+  const narrow = matchMedia('(max-width:1050px)');
+  // O Studio recarrega a página interna ao salvar. Retoma a aba em edição.
+  const editorFrame = document.documentElement.dataset.azoPreviewPage === 'servicos' ? window.frameElement : null;
+  let active = Number(editorFrame?.dataset.serviceTab) || 0;
+  let gesture = null, lastSwipe = 0;
+
+  function choose(to, focus = false, announce = false) {
+    active = (to + count) % count;
+    if (editorFrame) editorFrame.dataset.serviceTab = String(active);
+    tabs.style.setProperty('--current',active);
+    articles.forEach((article,i) => {
+      const on = i === active;
+      const tab = tabs.children[i];
+      tab.tabIndex = on ? 0 : -1;
+      tab.setAttribute('aria-selected',String(on));
+      article.inert = !on;
+      article.setAttribute('aria-hidden',String(!on));
+    });
+    if (focus) tabs.children[active].focus({preventScroll:true});
+    if (announce) status.textContent = (active+1)+' de '+count+'. '+articles[active].querySelector('h3').textContent;
+  }
+
+  [...tabs.children].forEach((tab,i) => {
+    tab.addEventListener('click',()=>choose(i));
+    tab.addEventListener('keydown',event=>{
+      const target = {ArrowLeft:i-1, ArrowRight:i+1, Home:0, End:count-1}[event.key];
+      if (target === undefined) return;
+      event.preventDefault();
+      choose(target,true);
+    });
+  });
+  controls.querySelectorAll('button').forEach((button,i) => {
+    button.addEventListener('click',()=>choose(active+(i===0?-1:1),false,true));
+  });
+
+  function syncPanels() {
+    tabs.hidden = controls.hidden = !narrow.matches;
+    if (narrow.matches) {
+      list.classList.add('frentes-deck');
+      articles.forEach((article,i) => {
+        article.id = 'frente-painel-'+i;
+        article.setAttribute('role','tabpanel');
+        article.setAttribute('aria-labelledby',tabs.children[i].id);
+      });
+      choose(active);
+    } else {
+      list.classList.remove('frentes-deck');
+      articles.forEach(article => {
+        article.inert = false;
+        for (const name of ['id','role','aria-labelledby','aria-hidden']) article.removeAttribute(name);
+      });
+    }
+  }
+
+  // Um gesto horizontal troca o serviço, mas não abre o projeto sob o dedo.
+  list.addEventListener('touchstart',event=>{
+    gesture = narrow.matches && event.touches.length === 1 ? event.touches[0] : null;
+  },{passive:true});
+  list.addEventListener('touchcancel',()=>{gesture=null},{passive:true});
+  list.addEventListener('touchend',event=>{
+    if (!gesture || !narrow.matches) return;
+    const point = event.changedTouches[0];
+    const dx = point.clientX - gesture.clientX;
+    const dy = point.clientY - gesture.clientY;
+    gesture = null;
+    if (Math.abs(dx) < 42 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    lastSwipe = performance.now();
+    choose(active+(dx < 0 ? 1 : -1),false,true);
+  },{passive:true});
+  list.addEventListener('click',event=>{
+    if (lastSwipe && performance.now()-lastSwipe < 320 && event.detail) event.preventDefault();
+  },true);
+
+  syncPanels();
+  narrow.addEventListener('change',syncPanels);
+  function syncNumbers() {
+    articles.forEach((article,i) => {
+      tabs.children[i].querySelector('sup').textContent = article.querySelector('b').textContent;
+    });
+  }
+  syncNumbers();
+  window.addEventListener('azo:cms-ready',syncNumbers,{once:true});
 })();

@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="assets/css/site.css?v=20261124-photos">
   <link rel="stylesheet" href="assets/css/abertura.css?v=1">
   <link rel="stylesheet" href="assets/css/navegacao.css?v=1">
-  <link rel="stylesheet" href="assets/css/servicos.css?v=20261226-servicos-logo-centro">
+  <link rel="stylesheet" href="assets/css/servicos.css?v=20261226-frentes">
   <script defer src="assets/js/navegacao.js?v=1"></script>
-  <script defer src="assets/js/servicos.js?v=20261226"></script>
+  <script defer src="assets/js/servicos.js?v=20261226-frentes"></script>
 </head>
 <body id="inicio">
 <div id="abertura-azo" data-cms-ignore data-await="cms" role="status" aria-label="Carregando a página" hidden></div><script src="assets/js/abertura.js?v=1"></script>
@@ -54,6 +54,11 @@
       </aside>
       <div class="prose">
         <h2 data-rise>Uma estrutura pensada para reduzir ruído entre ideia e execução.</h2>
+        <nav class="frentes-tabs" role="tablist" aria-label="Serviços da AZO" hidden>
+          <button type="button" role="tab" id="frente-tab-0" aria-controls="frente-painel-0">Arquitetura<sup aria-hidden="true" data-cms-ignore></sup></button>
+          <button type="button" role="tab" id="frente-tab-1" aria-controls="frente-painel-1">Interiores<sup aria-hidden="true" data-cms-ignore></sup></button>
+          <button type="button" role="tab" id="frente-tab-2" aria-controls="frente-painel-2">Obras<sup aria-hidden="true" data-cms-ignore></sup></button>
+        </nav>
         <div class="feature-list" data-rise>
           <article class="feature-item">
             <a class="feature-media" href="projeto-arquitetonico.html" aria-label="Projeto arquitetônico residencial">
@@ -92,6 +97,11 @@
             </div>
           </article>
         </div>
+        <span class="frentes-arrows" data-cms-ignore hidden>
+          <span class="sr-only" role="status"></span>
+          <button type="button" aria-label="Serviço anterior"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H21m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" aria-label="Próximo serviço"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12H21m-7-7 7 7-7 7"/></svg></button>
+        </span>
       </div>
     </div>
   </section>

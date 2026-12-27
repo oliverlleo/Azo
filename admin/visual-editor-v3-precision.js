@@ -37,7 +37,19 @@ function textsInBlock(node){const root=blockRoot(node);if(!root)return[node];con
 
 function assetPath(img){const src=img?.dataset?.cmsSource||img?.getAttribute('src')||'';if(src.startsWith('assets/'))return src;if(src.startsWith('../assets/'))return src.slice(3);try{return decodeURIComponent(new URL(src,location.href).pathname).match(/(assets\/images\/.*)$/)?.[1]||'';}catch{return'';}}
 function imageName(path,img,index=0){const m=path.match(/assets\/images\/projects\/([a-z]+)-(\d+)(-sm)?\.webp$/i);if(m)return`Casa ${m[1].toUpperCase()} — foto ${Number(m[2])}${m[3]?' — celular':''}`;if(isGalleryPhoto(path))return 'Abertura · Foto '+String(index+1).padStart(2,'0');if(path.includes('hero'))return`Imagem do topo — cena ${index+1}`;if(path.includes('service-architecture'))return'Imagem do serviço Projeto arquitetônico';if(path.includes('service-interiors'))return'Imagem do serviço Interiores';if(path.includes('service-build'))return'Imagem do serviço Gestão de obras';if(path.includes('project-feature'))return'Imagem de destaque dos projetos';if(path.includes('team'))return'Foto da equipe';if(path.includes('about'))return'Imagem da seção Sobre a AZO';if(path.includes('logo'))return'Logo da AZO';return img?.alt||`Imagem ${index+1}`;}
-function imagesAt(docu,x,y){const out=[];for(const img of [...docu.images]){const r=img.getBoundingClientRect();if(r.width<2||r.height<2)continue;if(x<r.left||x>r.right||y<r.top||y>r.bottom)continue;const path=assetPath(img),id=path||img.currentSrc||img.src;if(!id||out.some(i=>i.id===id))continue;out.push({type:'image',element:img,path,id});}return out;}
+function imagesAt(docu,x,y){
+ const out=[];
+ for(const img of docu.images){
+  // As três frentes ocupam a mesma área no celular. Só a aba ativa recebe o clique.
+  if(img.closest('.frentes-deck .feature-item[inert]'))continue;
+  const r=img.getBoundingClientRect();
+  if(r.width<2||r.height<2||x<r.left||x>r.right||y<r.top||y>r.bottom)continue;
+  const path=assetPath(img),id=path||img.currentSrc||img.src;
+  if(!id||out.some(i=>i.id===id))continue;
+  out.push({type:'image',element:img,path,id});
+ }
+ return out;
+}
 
 function highlight(el){const d=frameDoc();if(!d||!el)return;d.querySelectorAll('.ve3-selected').forEach(x=>x.classList.remove('ve3-selected'));el.classList.add('ve3-selected');}
 function section(el){if(el?.closest('.site-header,.mobile-nav'))return'Menu principal';if(el?.closest('.hero,.inner-hero'))return'Topo da página';if(el?.closest('.services'))return'Seção Serviços';if(el?.closest('.projects,.projects-grid'))return'Seção Projetos';if(el?.closest('.method'))return'Seção Como trabalhamos';if(el?.closest('.about-teaser'))return'Seção Sobre a AZO';if(el?.closest('.footer'))return'Rodapé';if(el?.closest('form'))return'Formulário';return pageLabel();}
