@@ -1,3 +1,5 @@
+import {validSiteLink} from './site-links.mjs';
+
 // A navegação entre páginas deve ser imediata. O loader AZO continua existindo
 // somente na entrada da página inicial; a antiga camada azul de transição não.
 if (typeof document !== 'undefined') {
@@ -162,7 +164,7 @@ function applyOverride(doc, item) {
     const attribute = marker.slice(splitAt + 2);
     if (attribute !== 'href') return;
     const element = doc.querySelector(path);
-    if (!element || typeof item.value !== 'string') return;
+    if (element?.localName !== 'a' || !validSiteLink(item.value)) return;
     element.setAttribute(attribute, item.value);
     return;
   }
@@ -170,8 +172,8 @@ function applyOverride(doc, item) {
   if (item.key.startsWith('image:')) {
     const path = item.key.slice(6);
     const img = doc.querySelector(path);
-    if (!img) return;
-    if (item.url) {
+    if (img?.localName !== 'img') return;
+    if (validSiteLink(item.url,{media:true})) {
       img.setAttribute('src', item.url);
       img.removeAttribute('srcset');
     }

@@ -4,3 +4,17 @@ media-backup*/
 __pycache__/
 .env
 .env.*
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.key
+*.p12
+*.pfx
+*.pem
+*.dump
+*.backup
+*.sql.gz
+*.sql.zip
+.pgpass
+.npmrc
+supabase/.temp/
