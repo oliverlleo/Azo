@@ -1,3 +1,4 @@
+import {BUILTIN_PROJECTS} from '../assets/js/project-cover.mjs';
 import {mountTeamIdentification} from './visual-editor-team-hotspots.js?v=20261125-team';
 import { auth, db, storage } from '../assets/js/firebase-config.js';
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
@@ -10,7 +11,7 @@ import { mountResponsivePreview, previewPoint } from './visual-editor-responsive
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const PAGES=[['index','index.html','Página inicial'],['servicos','servicos.html','Serviços'],['projetos','projetos.html','Projetos'],['sobre','sobre.html','Sobre a AZO'],['contato','contato.html','Contato'],['projeto-arquitetonico','projeto-arquitetonico.html','Projeto arquitetônico'],['interiores','interiores.html','Interiores'],['gestao-de-obras','gestao-de-obras.html','Gestão de obras']].map(([id,file,label])=>({id,file,label}));
-const BUILTINS={AS:['Casa AS','Arquitetura residencial'],HL:['Casa HL','Arquitetura residencial'],JT:['Casa JT','Projeto residencial'],MN:['Casa MN','Arquitetura + construção'],SE:['Casa SE','Projeto residencial'],EF:['Casa EF','Interiores + área de lazer']};
+const BUILTINS=Object.fromEntries(BUILTIN_PROJECTS.map(p=>[p.key,[p.title,p.category]]));
 const state={user:null,page:PAGES[0],selected:null,ready:false,hover:null};
 
 function toast(message,type='success'){const stack=$('#toast-stack');if(!stack)return alert(message);const el=document.createElement('div');el.className=`toast ${type}`;el.innerHTML=`<b>${type==='error'?'!':'✓'}</b><span>${esc(message)}</span>`;stack.appendChild(el);setTimeout(()=>el.remove(),3500);}

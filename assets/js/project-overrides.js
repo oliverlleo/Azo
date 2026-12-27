@@ -58,25 +58,6 @@ function applyProjectsPage(orders){
   setPortfolioProjects('builtin',cards,orders);
 }
 
-function installLightboxTitleSync(){
-  const title=document.querySelector('.lightbox__title');
-  if(!title || title.dataset.projectOverrideWatch==='1') return;
-  title.dataset.projectOverrideWatch='1';
-  let busy=false;
-  const sync=()=>{
-    if(busy) return;
-    const text=title.textContent || '';
-    const match=text.match(/Casa\s+(AS|HL|JT|MN|SE|EF)\s*·\s*(\d+\/\d+)/i);
-    if(!match) return;
-    const key=match[1].toUpperCase();
-    const project=current(key);
-    const next=`${project.title} · ${match[2]}`;
-    if(next!==text){busy=true;title.textContent=next;busy=false;}
-  };
-  new MutationObserver(sync).observe(title,{childList:true,characterData:true,subtree:true});
-  sync();
-}
-
 function rebuildHomeProjects(){
   const oldSection=document.querySelector('section.projects');
   if(!oldSection || !oldSection.querySelector('.project-stage')) return;
@@ -100,8 +81,8 @@ function rebuildHomeProjects(){
     const originalIndex=ORDER.indexOf(key);
     const shot=oldShots[originalIndex]?.cloneNode(true);
     const thumb=oldThumbs[originalIndex]?.cloneNode(true);
-    if(shot){cover(shot.querySelector('img'),key);shot.classList.remove('active');stage.insertBefore(shot,info);}
-    if(thumb){cover(thumb.querySelector('img'),key,true);thumb.classList.remove('active');strip.appendChild(thumb);}
+    if(shot){shot.querySelector('img').alt=current(key).title;cover(shot.querySelector('img'),key);shot.classList.remove('active');stage.insertBefore(shot,info);}
+    if(thumb){thumb.setAttribute('aria-label',current(key).title);cover(thumb.querySelector('img'),key,true);thumb.classList.remove('active');strip.appendChild(thumb);}
   });
 
   oldSection.replaceWith(fresh);
@@ -167,11 +148,10 @@ async function load(){
     if(!document.documentElement.dataset.cmsReady){
       await new Promise(resolve=>window.addEventListener('azo:cms-ready',resolve,{once:true}));
     }
-    window.AZO_PROJECT_PHOTOS={photos:key=>current(key).published?photos(key):[],url:photoURL};
+    window.AZO_PROJECT_PHOTOS={photos:key=>current(key).published?photos(key):[],url:photoURL,title:key=>current(key).title};
     document.documentElement.dataset.azoProjectPhotosReady='true';
     applyProjectsPage(orders);
     rebuildHomeProjects();
-    installLightboxTitleSync();
   }catch(error){
     document.documentElement.dataset.azoProjectPhotosReady='failed';
     setPortfolioProjects('builtin',null);
