@@ -97,10 +97,6 @@ function bindSelectionMetadata() {
   if (anchor) textarea.dataset.persistHrefKey = keyForHref(anchor, docu);
 }
 
-async function readItems(id) {
-  const snap = await getDoc(doc(db, 'sitePages', id));
-  return snap.exists() && Array.isArray(snap.data().items) ? snap.data().items : [];
-}
 
 async function persistText(event) {
   const button = event.target.closest('#ve3-save-text-priority,#ve3-precision-save-text,#ve3-save-text');
@@ -132,7 +128,8 @@ async function persistText(event) {
 
   try {
     validateEditorLink(href);
-    const current = await readItems(id);
+    const before = await getDoc(doc(db,'sitePages',id));
+    const current = before.data()?.items ?? [];
     const replace = new Set([key, hrefKey].filter(Boolean));
     const next = current.filter(item => !replace.has(item.key));
     next.push({ key, type: 'text', value });
@@ -143,7 +140,7 @@ async function persistText(event) {
       items: next,
       updatedAt: serverTimestamp(),
       updatedBy: user.uid
-    }, { merge: true });
+    }, { expected: before.data() ?? null });
 
     const verifySnap = await getDoc(doc(db, 'sitePages', id));
     if (!verifySnap.exists()) throw new Error('O Firebase não devolveu o conteúdo salvo.');

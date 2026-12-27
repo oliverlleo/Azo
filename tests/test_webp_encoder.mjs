@@ -31,7 +31,7 @@ try {
 } finally {await rm(directory,{recursive:true,force:true});}
 // Environments without browser encoders must pass originals through unchanged.
 const {prepareImageUpload,uploadMedia}=await import('../assets/js/image-upload.js');
-const file=new File(['original-data'],'photo.jpg',{type:'image/jpeg'});
+const file=new File([await readFile(new URL('../assets/images/home/hero-01.jpg',import.meta.url))],'photo.jpg',{type:'image/jpeg'});
 const prepared=await prepareImageUpload(file,'site/photo.jpg');
 assert.equal(prepared.file,file);
 assert.equal(prepared.path,'site/photo.jpg');

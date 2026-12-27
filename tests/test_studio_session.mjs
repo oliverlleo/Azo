@@ -27,6 +27,47 @@ function setup(t){
   return {gate,state,auth};
 }
 
+test('A recuperação só exibe o formulário e aguarda a confirmação do titular',async t=>{
+  const {gate,state,auth}=setup(t);
+  let changes=0;
+  auth.updateUser=async()=>{changes++;return {}};
+  await gate.restore();
+  await assert.rejects(gate.resetPassword('exemplo-local'),/encerrada/);
+  await gate.event('PASSWORD_RECOVERY',session());
+  assert.equal(state.events.at(-1),'recovery');
+  assert.equal(state.user,null);
+  await assert.rejects(gate.resetPassword('curta'),/12 caracteres/);
+  assert.equal(changes,0);
+  await gate.resetPassword('exemplo-local');
+  assert.equal(changes,1);
+  assert.deepEqual(state.signouts,['global']);
+  await assert.rejects(gate.resetPassword('exemplo-local'),/encerrada/);
+});
+
+test('Recuperação cancelada, sem vínculo ativo ou com mudança de identidade não grava',async t=>{
+  const {gate,state,auth}=setup(t);
+  let changes=0;
+  auth.updateUser=async()=>{changes++;return {}};
+  state.member.active=false;
+  await gate.event('PASSWORD_RECOVERY',session());
+  await assert.rejects(gate.resetPassword('exemplo-local'));
+  state.member.active=true;
+  await gate.event('PASSWORD_RECOVERY',session());
+  state.id='bia';
+  await assert.rejects(gate.resetPassword('exemplo-local'));
+  await gate.logout();
+  await assert.rejects(gate.resetPassword('exemplo-local'));
+  assert.equal(changes,0);
+});
+
+test('Cancelar a recuperação não encerra as demais sessões da conta',async t=>{
+  const {gate,state}=setup(t);
+  await gate.event('PASSWORD_RECOVERY',session());
+  await gate.cancelRecovery();
+  assert.deepEqual(state.signouts,['local']);
+  await assert.rejects(gate.resetPassword('exemplo-local'));
+});
+
 test('Visitante e sessão vencida não inicializam o Studio',async t=>{
   const {gate,state}=setup(t);
   await gate.event('INITIAL_SESSION',null);

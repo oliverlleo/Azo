@@ -1,3 +1,5 @@
+import { validateMedia } from './upload-policy.mjs';
+
 // One upload policy for every AZO admin image entry point.
 // Unsupported, animated, larger or unverified conversions keep the original.
 async function requiresOriginal(file) {
@@ -34,6 +36,7 @@ export function webpPath(path) {
   return /\.[^/.]+$/.test(path) ? path.replace(/\.[^/.]+$/,'.webp') : `${path}.webp`;
 }
 export async function prepareImageUpload(file,path,{timeoutMs=120000}={}) {
+  await validateMedia(file,path);
   const original={file,path,converted:false};
   if (!['image/jpeg','image/png'].includes(file.type)) return original;
   if (typeof Worker==='undefined' || typeof createImageBitmap==='undefined' || typeof OffscreenCanvas==='undefined') return original;

@@ -102,12 +102,14 @@ function kind(el){
  return'Texto';
 }
 async function pageItems(){
- const s=await getDoc(doc(db,'sitePages',pageId())).catch(()=>null);
- return s?.exists()&&Array.isArray(s.data().items)?s.data().items:[];
+ const id=pageId(), snap=await getDoc(doc(db,'sitePages',id));
+ const expected=snap.data()??null;
+ return {id,expected,items:expected?.items??[]};
 }
-async function saveItems(items){
- const user=auth.currentUser;if(!user)throw new Error('Sua sessão expirou. Entre novamente.');
- await setDoc(doc(db,'sitePages',pageId()),{page:pageId(),items,updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});
+async function saveItems({id,expected},items){
+ const user=auth.currentUser;
+ if(!user || id!==pageId())throw Error('Reabra a página antes de salvar.');
+ await setDoc(doc(db,'sitePages',id),{page:id,items,updatedAt:serverTimestamp(),updatedBy:user.uid},{expected});
 }
 function highlight(el){
  const d=frameDoc();if(!d||!el)return;
@@ -119,7 +121,7 @@ async function openText(node){
  if(!d||!side||!node?.parentElement||projectManaged(node.parentElement))return;
  const element=node.parentElement,action=element.closest('a,button,[role="button"]');
  const key=textKey(node,d),hKey=action?.tagName==='A'?hrefKey(action,d):null;
- const items=await pageItems(),nodes=textsInBlock(node);
+ const items=(await pageItems()).items,nodes=textsInBlock(node);
  selected={node,element,action,key,hrefKey:hKey,href:action?.tagName==='A'?(action.getAttribute('href')||''):'',value:node.nodeValue.trim(),nodes};
  highlight(element);
  const has=items.some(i=>i.key===key)||(hKey&&items.some(i=>i.key===hKey));
@@ -134,10 +136,10 @@ async function saveText(){
  b.disabled=true;b.textContent='Salvando...';
  try{
   validateEditorLink(href);
-  const cur=await pageItems(),keys=new Set([selected.key,selected.hrefKey].filter(Boolean)),next=cur.filter(i=>!keys.has(i.key));
+  const previous=await pageItems(),cur=previous.items,keys=new Set([selected.key,selected.hrefKey].filter(Boolean)),next=cur.filter(i=>!keys.has(i.key));
   next.push({key:selected.key,type:'text',value});
   if(selected.hrefKey)next.push({key:selected.hrefKey,type:'attribute',attribute:'href',value:href});
-  await saveItems(next);
+  await saveItems(previous,next);
   const raw=selected.node.nodeValue||'',lead=raw.match(/^\s*/)?.[0]||'',trail=raw.match(/\s*$/)?.[0]||'';
   selected.node.nodeValue=`${lead}${value}${trail}`;
   if(selected.action?.tagName==='A'&&href)selected.action.setAttribute('href',href);
@@ -149,8 +151,8 @@ async function saveText(){
 async function restoreText(){
  if(!selected)return;
  try{
-  const cur=await pageItems(),keys=new Set([selected.key,selected.hrefKey].filter(Boolean));
-  await saveItems(cur.filter(i=>!keys.has(i.key)));
+  const previous=await pageItems(),cur=previous.items,keys=new Set([selected.key,selected.hrefKey].filter(Boolean));
+  await saveItems(previous,cur.filter(i=>!keys.has(i.key)));
   toast('Conteúdo original restaurado.');
   $('#ve3-reload')?.click();
  }catch(e){toast(e.message||'Não foi possível restaurar.','error');}

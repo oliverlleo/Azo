@@ -1,11 +1,11 @@
 import {validateEditorLink} from '../assets/js/site-links.mjs';
 import {isExtra,isGalleryPhoto} from '../assets/js/home-gallery.mjs';
-import {mountTeamIdentification} from './visual-editor-team-hotspots.js?v=20261125-team';
+import {mountTeamIdentification} from './visual-editor-team-hotspots.js?v=write-2';
 import { auth, db, storage } from '../assets/js/firebase-config.js';
 import { doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js';
 import { assetDocId } from '../assets/js/cms-core.js';
-import { mountImagePositioning } from './visual-editor-image-position.js?v=20261223';
+import { mountImagePositioning } from './visual-editor-image-position.js?v=write-2';
 import { previewPoint } from './visual-editor-responsive.js?v=20261125-responsive';
 
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -54,19 +54,27 @@ function imagesAt(docu,x,y){
 
 function highlight(el){const d=frameDoc();if(!d||!el)return;d.querySelectorAll('.ve3-selected').forEach(x=>x.classList.remove('ve3-selected'));el.classList.add('ve3-selected');}
 function section(el){if(el?.closest('.site-header,.mobile-nav'))return'Menu principal';if(el?.closest('.hero,.inner-hero'))return'Topo da página';if(el?.closest('.services'))return'Seção Serviços';if(el?.closest('.projects,.projects-grid'))return'Seção Projetos';if(el?.closest('.method'))return'Seção Como trabalhamos';if(el?.closest('.about-teaser'))return'Seção Sobre a AZO';if(el?.closest('.footer'))return'Rodapé';if(el?.closest('form'))return'Formulário';return pageLabel();}
-async function pageItems(){const s=await getDoc(doc(db,'sitePages',pageId())).catch(()=>null);return s?.exists()&&Array.isArray(s.data().items)?s.data().items:[];}
-async function saveItems(items){const user=auth.currentUser;if(!user)throw new Error('Sua sessão expirou. Entre novamente.');await setDoc(doc(db,'sitePages',pageId()),{page:pageId(),items,updatedAt:serverTimestamp(),updatedBy:user.uid},{merge:true});}
+async function pageItems(){
+ const id=pageId(), snap=await getDoc(doc(db,'sitePages',id));
+ const expected=snap.data()??null;
+ return {id,expected,items:expected?.items??[]};
+}
+async function saveItems({id,expected},items){
+ const user=auth.currentUser;
+ if(!user || id!==pageId())throw Error('Reabra a página antes de salvar.');
+ await setDoc(doc(db,'sitePages',id),{page:id,items,updatedAt:serverTimestamp(),updatedBy:user.uid},{expected});
+}
 
 async function openText(node){
  const d=frameDoc(),side=$('#ve3-side');if(!d||!side||!node?.parentElement||projectManaged(node.parentElement))return;
- const element=node.parentElement,action=element.closest('a,button,[role="button"]'),key=textKey(node,d),hKey=action?.tagName==='A'?hrefKey(action,d):null,items=await pageItems(),nodes=textsInBlock(node);
+ const element=node.parentElement,action=element.closest('a,button,[role="button"]'),key=textKey(node,d),hKey=action?.tagName==='A'?hrefKey(action,d):null,items=(await pageItems()).items,nodes=textsInBlock(node);
  selected={type:'text',node,element,action,key,hrefKey:hKey,href:action?.tagName==='A'?(action.getAttribute('href')||''):'',value:node.nodeValue.trim(),nodes};highlight(element);
  const has=items.some(i=>i.key===key)||(hKey&&items.some(i=>i.key===hKey));
  side.innerHTML=`<p class="eyebrow">${action?'Editar botão ou link':'Editar texto'}</p><h3>${esc(section(element))}</h3><span class="ve3-loc">${esc(pageLabel())}</span><div class="ve3-field"><label>Texto que aparece no site</label><textarea id="ve3-precision-text">${esc(selected.value)}</textarea></div>${hKey?`<div class="ve3-field"><label>Para onde este botão/link leva</label><input id="ve3-precision-href" value="${esc(selected.href)}"></div>`:''}<div class="ve3-actions"><button class="btn btn-primary" id="ve3-precision-save-text">Salvar alteração</button>${has?'<button class="btn btn-ghost" id="ve3-precision-restore-text">Voltar ao original</button>':''}</div>${nodes.length>1?`<div class="ve3-note"><b>Este bloco tem ${nodes.length} textos separados.</b> Escolha abaixo exatamente qual deseja editar.</div><div class="ve3-list">${nodes.map((n,i)=>`<button class="ve3-pick" type="button" data-precision-text="${i}"><span class="num">${i+1}</span><span><strong>${n===node?'Selecionado':'Outro texto'}</strong><small>${esc(n.nodeValue.trim().slice(0,100))}</small></span><b>→</b></button>`).join('')}</div>`:''}`;
  $('#ve3-precision-save-text').addEventListener('click',saveText);$('#ve3-precision-restore-text')?.addEventListener('click',restoreText);$$('[data-precision-text]',side).forEach(b=>b.addEventListener('click',()=>openText(nodes[Number(b.dataset.precisionText)])));
 }
-async function saveText(){if(selected?.type!=='text')return;const b=$('#ve3-precision-save-text'),value=$('#ve3-precision-text')?.value??'',href=selected.hrefKey?($('#ve3-precision-href')?.value.trim()||'#'):null;b.disabled=true;b.textContent='Salvando...';try{validateEditorLink(href);const cur=await pageItems(),keys=new Set([selected.key,selected.hrefKey].filter(Boolean)),next=cur.filter(i=>!keys.has(i.key));next.push({key:selected.key,type:'text',value});if(selected.hrefKey)next.push({key:selected.hrefKey,type:'attribute',attribute:'href',value:href});await saveItems(next);const raw=selected.node.nodeValue||'',lead=raw.match(/^\s*/)?.[0]||'',trail=raw.match(/\s*$/)?.[0]||'';selected.node.nodeValue=`${lead}${value}${trail}`;if(selected.action?.tagName==='A'&&href)selected.action.setAttribute('href',href);toast('Texto alterado no site.');await openText(selected.node);}catch(e){toast(e.message||'Não foi possível salvar.','error');}finally{b.disabled=false;b.textContent='Salvar alteração';}}
-async function restoreText(){if(selected?.type!=='text')return;try{const cur=await pageItems(),keys=new Set([selected.key,selected.hrefKey].filter(Boolean));await saveItems(cur.filter(i=>!keys.has(i.key)));toast('Conteúdo original restaurado.');$('#ve3-reload')?.click();}catch(e){toast(e.message||'Não foi possível restaurar.','error');}}
+async function saveText(){if(selected?.type!=='text')return;const b=$('#ve3-precision-save-text'),value=$('#ve3-precision-text')?.value??'',href=selected.hrefKey?($('#ve3-precision-href')?.value.trim()||'#'):null;b.disabled=true;b.textContent='Salvando...';try{validateEditorLink(href);const previous=await pageItems(),cur=previous.items,keys=new Set([selected.key,selected.hrefKey].filter(Boolean)),next=cur.filter(i=>!keys.has(i.key));next.push({key:selected.key,type:'text',value});if(selected.hrefKey)next.push({key:selected.hrefKey,type:'attribute',attribute:'href',value:href});await saveItems(previous,next);const raw=selected.node.nodeValue||'',lead=raw.match(/^\s*/)?.[0]||'',trail=raw.match(/\s*$/)?.[0]||'';selected.node.nodeValue=`${lead}${value}${trail}`;if(selected.action?.tagName==='A'&&href)selected.action.setAttribute('href',href);toast('Texto alterado no site.');await openText(selected.node);}catch(e){toast(e.message||'Não foi possível salvar.','error');}finally{b.disabled=false;b.textContent='Salvar alteração';}}
+async function restoreText(){if(selected?.type!=='text')return;try{const previous=await pageItems(),cur=previous.items,keys=new Set([selected.key,selected.hrefKey].filter(Boolean));await saveItems(previous,cur.filter(i=>!keys.has(i.key)));toast('Conteúdo original restaurado.');$('#ve3-reload')?.click();}catch(e){toast(e.message||'Não foi possível restaurar.','error');}}
 
 const addHomeButton='<button type="button" class="btn btn-primary" data-add-home>+ Adicionar fotos à abertura</button>';
 function showImages(items){const side=$('#ve3-side');if(!side)return;side.innerHTML=`<p class="eyebrow">Imagens deste mesmo lugar</p><h3>${items.length} imagens disponíveis.</h3><p>Estas imagens ficam sobrepostas e vão alternando no site. Escolha qual delas quer trocar.</p>${items.every(it=>isGalleryPhoto(it.path))?addHomeButton:""}<div class="ve3-list">${items.map((it,i)=>`<button class="ve3-pick" type="button" data-precision-image="${i}"><span class="thumb"><img src="${esc(it.element.currentSrc||it.element.src)}" alt=""></span><span><strong>${esc(imageName(it.path,it.element,i))}</strong><small>${esc(it.path||'Imagem de projeto')}</small></span><span class="num">${i+1}</span></button>`).join('')}</div>`;$$('[data-precision-image]',side).forEach(b=>b.addEventListener('click',()=>openImage(items[Number(b.dataset.precisionImage)],items)));}

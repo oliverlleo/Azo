@@ -1,0 +1,27 @@
+name: Disponibilidade do site e do Studio
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 11 * * *'
+permissions: {}
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Conferir páginas e módulos públicos
+        shell: bash
+        run: |
+          set -euo pipefail
+          verificar() {
+            local destino="$RUNNER_TEMP/azo-response"
+            curl --fail --silent --show-error --max-time 15 --retry 1 \
+              "https://oliverlleo.github.io/Azo/$1" -o "$destino"
+            grep -Fq -- "$2" "$destino" || { echo "Conteúdo esperado ausente em /$1"; exit 1; }
+          }
+          verificar "" '<main'
+          verificar "projetos.html" '<main'
+          verificar "admin/" 'id="login-form"'
+          verificar "assets/js/studio-session.mjs" 'createStudioSession'
+          verificar "assets/js/page-write.mjs" 'writePage'
+          verificar "assets/js/upload-policy.mjs" 'validateMedia'
