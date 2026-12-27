@@ -795,7 +795,7 @@ function openPublicPreview() {
 
 async function getQr() {
   if (qrModule) return qrModule;
-  const module = await import('https://esm.sh/qrcode@1.5.4?bundle');
+  const module = await import('../assets/vendor/azo/qr.mjs?v=1.5.4');
   qrModule = module.default || module;
   return qrModule;
 }

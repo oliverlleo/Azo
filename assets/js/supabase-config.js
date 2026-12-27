@@ -1,18 +1,13 @@
 import { uploadMedia } from './image-upload.js';
 import { writePage } from './page-write.mjs';
 import { createStudioSession } from './studio-session.mjs?v=2';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
+import { createClient } from '../vendor/azo/supabase.mjs?v=2.121.0';
+import { browserAuth } from './browser-auth.mjs';
 
 const supabaseUrl = 'https://jjrsbbgnqfiezhokxbqz.supabase.co';
 const supabaseKey = 'sb_publishable_8LlV4bOH3d_axQBQLlHVkA_arQl6nu-';
-const supabase = createClient(supabaseUrl, supabaseKey, {
-  auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
-    storageKey: 'azo-admin-auth'
-  }
-});
+const isAdminRuntime=Boolean(document.getElementById('app-shell')) && /\/admin(?:\/(?:index\.html)?)?$/i.test(location.pathname);
+const supabase = createClient(supabaseUrl, supabaseKey, {auth:browserAuth(isAdminRuntime)});
 
 const TABLES = {
   admins: 'admins',
@@ -132,16 +127,10 @@ function publish(user,admin=null,reason='signed-out'){
     try{listener(currentUser)}catch{console.error('[AZO] Falha ao atualizar a interface da sessão.')}
   }
 }
-const studio=document.getElementById('app-shell') ? createStudioSession(supabase,publish) : null;
-const authReady=studio ? studio.restore().then(()=>currentUser) : supabase.auth.getSession().then(({data,error})=>{
-  if(!error)currentUser=normalizeUser(data.session?.user||null);
-  return currentUser;
-}).catch(()=>null);
-supabase.auth.onAuthStateChange((event,session)=>{
-  if(studio)void studio.event(event,session);
-  else publish(session?.user||null);
-});
+const studio=isAdminRuntime ? createStudioSession(supabase,publish) : null;
+const authReady=studio ? studio.restore().then(()=>currentUser) : Promise.resolve(null);
 if(studio){
+  supabase.auth.onAuthStateChange((event,session)=>{void studio.event(event,session)});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)studio.revalidate(true)});
   window.addEventListener('pageshow',event=>{if(event.persisted)studio.revalidate(true)});
   setInterval(()=>{if(!document.hidden)studio.revalidate()},60000);
@@ -206,8 +195,7 @@ const supabaseConfig={url:supabaseUrl,publishableKey:supabaseKey,projectRef:'jjr
 
 export {supabase,supabaseConfig,auth,db,storage,collection,doc,getDoc,getDocs,setDoc,deleteDoc,serverTimestamp,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail,ref,uploadBytesResumable,getDownloadURL,deleteObject,authReady};
 
-const OBRAS_ASSET_VERSION='20260810-2238';
-const isAdminRuntime=/\/admin\/?(?:index\.html)?$/i.test(location.pathname)||location.pathname.includes('/admin/');
+const OBRAS_ASSET_VERSION='20261227-1';
 if(isAdminRuntime){
   if(!document.querySelector('link[data-azo-obras-style]')){
     const style=document.createElement('link');

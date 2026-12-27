@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'self'; form-action 'none'; object-src 'none'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; connect-src 'self' https://jjrsbbgnqfiezhokxbqz.supabase.co; img-src 'self' blob: data: https://jjrsbbgnqfiezhokxbqz.supabase.co">
   <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
@@ -18,7 +19,7 @@
         <h1>Criar o primeiro administrador.</h1>
         <p>Esta tela funciona somente uma vez. Depois que o primeiro administrador for criado, o servidor bloqueia novas configurações por aqui.</p>
       </div>
-      <form id="setup-form" class="login-form" autocomplete="off">
+      <form id="setup-form" method="post" class="login-form" autocomplete="off">
         <label>Código de configuração<input id="setup-secret" type="password" required autocomplete="off"></label>
         <label>Nome<input id="setup-name" type="text" value="Administrador" maxlength="80" required></label>
         <label>E-mail<input id="setup-email" type="email" required autocomplete="username"></label>

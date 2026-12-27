@@ -9,7 +9,7 @@ import './visual-editor-scrollbar-fix.js?v=20260812-1321';
 
 // Carrega a página do site como HTML dentro da prévia. Isso evita iframe branco
 // causado por redirect/bloqueio do host e mantém assets relativos funcionando.
-import './visual-editor-preview-loader.js?v=20260810-0902';
+import './visual-editor-preview-loader.js?v=policy-1';
 
 // Deve ser carregado ANTES da persistência para guardar a página atual e impedir
 // que o recarregamento pós-save volte a prévia/painel para a página inicial.

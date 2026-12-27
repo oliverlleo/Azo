@@ -1,0 +1,10 @@
+{
+  "name": "azo-browser",
+  "private": true,
+  "scripts": {"build": "node build.mjs"},
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {"esbuild": "0.28.2"}
+}
