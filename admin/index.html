@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="theme-color" content="#0d2f35">
@@ -11,6 +12,7 @@
   <link rel="stylesheet" href="team.css?v=20261226">
   <style>
   [hidden]{display:none!important}
+  body[data-studio-locked] > :not(#login-screen,script,style,link){display:none!important}
   .project-registration-progress{padding:16px;border:1px solid #d7ddd9;border-radius:16px;background:#f7f9f8;display:grid;gap:12px;color:#0d2f35}
   .registration-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
   .registration-head strong{font-size:.85rem}.registration-head small,.project-registration-progress>small{font-size:.75rem;color:#536b66}
@@ -28,7 +30,8 @@
       "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js": "./supabase-auth-shim.js",
       "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js": "./supabase-firestore-shim.js",
       "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js": "./supabase-storage-shim.js",
-      "../assets/js/firebase-config.js": "../assets/js/firebase-config.js?v=20261124-photos"
+      "../assets/js/firebase-config.js": "../assets/js/firebase-config.js?v=20261124-photos",
+      "../assets/js/supabase-config.js": "../assets/js/supabase-config.js?v=session-1"
     }
   }
   </script>
@@ -226,10 +229,10 @@
   <input type="file" id="asset-file-input" accept="image/*" hidden>
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script type="module" src="friendly-ui.js?v=20261223"></script>
-  <script type="module" src="admin.js?v=20261226-equipe"></script>
+  <script type="module" src="admin.js?v=session-1"></script>
   <script type="module" src="existing-projects.js?v=20261226"></script>
   <script type="module" src="portfolio-media.js?v=20261226"></script>
   <script type="module" src="project-order.js?v=20261226"></script>
-  <script type="module" src="visual-editor.js?v=base-1"></script>
+  <script type="module" src="visual-editor.js?v=session-1"></script>
 </body>
 </html>

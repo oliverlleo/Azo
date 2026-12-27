@@ -1,3 +1,4 @@
+import {validateEditorLink} from '../assets/js/site-links.mjs';
 import { auth, db, storage } from '../assets/js/firebase-config.js';
 import { doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
 import { ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js';
@@ -130,6 +131,7 @@ async function persistText(event) {
   button.textContent = 'Salvando no Firebase...';
 
   try {
+    validateEditorLink(href);
     const current = await readItems(id);
     const replace = new Set([key, hrefKey].filter(Boolean));
     const next = current.filter(item => !replace.has(item.key));

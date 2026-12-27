@@ -1,8 +1,18 @@
 import { siteNav, obraShortcuts } from '../../assets/js/obra-navegacao.mjs';
+import { validSiteLink } from '../../assets/js/site-links.mjs';
 const SUPABASE_URL = 'https://jjrsbbgnqfiezhokxbqz.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_8LlV4bOH3d_axQBQLlHVkA_arQl6nu-';
 const SITE_ORIGIN = 'https://www.azocc.com.br';
 const REST_HEADERS = { apikey: SUPABASE_KEY, Accept: 'application/json' };
+const PUBLIC_FIELDS = [
+  'id','slug','title','eyebrow','excerpt','location_public','work_type','area_label','year_label',
+  'status_label','scope_label','hero_image_alt','hero_image_url','hero_media_position_x',
+  'hero_media_position_y','hero_media_type','hero_overlay','hero_video_poster_url','hero_video_url',
+  'gallery','interactive_plan','intro_title','intro_body','challenge_title','challenge_body',
+  'solution_title','solution_body','highlights','services','show_related','related_obra_ids',
+  'cta_label','cta_text','cta_title','cta_url','allow_index','seo_title','meta_description',
+  'og_image_url','created_at','published_at','updated_at'
+].join(',');
 
 const escapeHtml = (value = '') => String(value ?? '').replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -22,7 +32,7 @@ async function rest(path) {
 
 function safeHref(value = '') {
   const raw = String(value || '').trim();
-  if (!raw) return '/contato.html';
+  if (!validSiteLink(raw)) return '/contato.html';
   if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
   try {
     const url = new URL(raw, SITE_ORIGIN);
@@ -243,7 +253,7 @@ export async function onRequest(context) {
   if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return notFound();
 
   try {
-    const rows = await rest(`obras?slug=eq.${encodeURIComponent(slug)}&published=eq.true&archived=eq.false&select=*&limit=1`);
+    const rows = await rest(`obras?slug=eq.${encodeURIComponent(slug)}&published=eq.true&archived=eq.false&select=${PUBLIC_FIELDS}&limit=1`);
     const row = rows?.[0];
 
     if (!row) {
@@ -266,7 +276,7 @@ export async function onRequest(context) {
       }
     });
   } catch (error) {
-    console.error('[AZO Obras] Falha ao renderizar obra.', error);
+    console.error('[AZO Obras] Falha ao renderizar obra.');
     return new Response('Temporariamente indisponível.', {
       status: 503,
       headers: { 'content-type': 'text/plain; charset=UTF-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }

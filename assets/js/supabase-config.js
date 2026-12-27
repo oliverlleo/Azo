@@ -1,4 +1,5 @@
 import { uploadMedia } from './image-upload.js';
+import { createStudioSession } from './studio-session.mjs';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const supabaseUrl = 'https://jjrsbbgnqfiezhokxbqz.supabase.co';
@@ -108,18 +109,34 @@ async function deleteDoc(refDoc){
 function serverTimestamp(){ return {__serverTimestamp:true}; }
 
 const authListeners=new Set();
-let currentUser=null;
-const auth={ get currentUser(){ return normalizeUser(currentUser); } };
-const authReady=supabase.auth.getSession().then(({data,error})=>{
-  if(error) throw error;
-  currentUser=normalizeUser(data.session?.user||null);
+let currentUser=null, currentAdmin=null, status='checking';
+const auth={
+  get currentUser(){return currentUser},
+  get admin(){return currentAdmin},
+  get status(){return status}
+};
+function publish(user,admin=null,reason='signed-out'){
+  currentUser=normalizeUser(user);
+  currentAdmin=admin;
+  status=reason;
+  for(const listener of authListeners){
+    try{listener(currentUser)}catch{console.error('[AZO] Falha ao atualizar a interface da sessão.')}
+  }
+}
+const studio=document.getElementById('app-shell') ? createStudioSession(supabase,publish) : null;
+const authReady=studio ? studio.restore().then(()=>currentUser) : supabase.auth.getSession().then(({data,error})=>{
+  if(!error)currentUser=normalizeUser(data.session?.user||null);
   return currentUser;
-}).catch(error=>{ console.warn('[AZO Supabase] Falha ao restaurar sessão.',error); return null; });
-
-supabase.auth.onAuthStateChange((_event,session)=>{
-  currentUser=normalizeUser(session?.user||null);
-  for(const listener of authListeners){ try{listener(currentUser);}catch(error){console.error(error);} }
+}).catch(()=>null);
+supabase.auth.onAuthStateChange((event,session)=>{
+  if(studio)void studio.event(event,session);
+  else publish(session?.user||null);
 });
+if(studio){
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)studio.revalidate(true)});
+  window.addEventListener('pageshow',event=>{if(event.persisted)studio.revalidate(true)});
+  setInterval(()=>{if(!document.hidden)studio.revalidate()},60000);
+}
 function onAuthStateChanged(_auth,callback){
   let active=true;
   let emitted=false;
@@ -127,7 +144,7 @@ function onAuthStateChanged(_auth,callback){
   const emit=user=>{
     if(!active)return;
     const normalized=normalizeUser(user);
-    const uid=normalized?.id||normalized?.uid||null;
+    const uid=normalized?.id||normalized?.uid||status;
     if(emitted&&uid===lastUid)return;
     emitted=true;
     lastUid=uid;
@@ -138,12 +155,14 @@ function onAuthStateChanged(_auth,callback){
   return ()=>{active=false;authListeners.delete(emit);};
 }
 async function signInWithEmailAndPassword(_auth,email,password){
+  studio?.beginLogin();
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error) throw error;
-  currentUser=normalizeUser(data.user||data.session?.user||null);
+  if(!studio)currentUser=normalizeUser(data.user||data.session?.user||null);
   return {user:currentUser};
 }
 async function signOut(){
+  if(studio)return studio.logout();
   const {error}=await supabase.auth.signOut(); if(error) throw error; currentUser=null;
 }
 async function sendPasswordResetEmail(_auth,email){

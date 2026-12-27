@@ -1,3 +1,4 @@
+import {validateEditorLink} from '../assets/js/site-links.mjs';
 import { previewPoint } from './visual-editor-responsive.js?v=20261125-responsive';
 import { auth, db } from '../assets/js/firebase-config.js';
 import { doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js';
@@ -132,6 +133,7 @@ async function saveText(){
  const b=$('#ve3-save-text-priority'),value=$('#ve3-text-priority')?.value??'',href=selected.hrefKey?($('#ve3-href-priority')?.value.trim()||'#'):null;
  b.disabled=true;b.textContent='Salvando...';
  try{
+  validateEditorLink(href);
   const cur=await pageItems(),keys=new Set([selected.key,selected.hrefKey].filter(Boolean)),next=cur.filter(i=>!keys.has(i.key));
   next.push({key:selected.key,type:'text',value});
   if(selected.hrefKey)next.push({key:selected.hrefKey,type:'attribute',attribute:'href',value:href});
