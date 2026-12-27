@@ -100,9 +100,9 @@ function setSync(message, error = false) {
 function friendlyAuthError(error) {
   const code = error?.code || '';
   if (code.includes('invalid-credential') || code.includes('wrong-password') || code.includes('user-not-found')) return 'E-mail ou senha incorretos.';
-  if (code.includes('too-many-requests')) return 'Muitas tentativas. Aguarde alguns minutos e tente novamente.';
-  if (code.includes('network-request-failed')) return 'Não foi possível conectar ao Firebase.';
-  return error?.message || 'Não foi possível entrar.';
+  if (error?.status===429 || code.includes('too-many-requests')) return 'Aguarde alguns minutos antes de tentar novamente.';
+  if (code.includes('network-request-failed') || error?.status===0) return 'Não foi possível conectar. Confira sua conexão.';
+  return 'Não foi possível entrar. Confira seus dados e tente novamente.';
 }
 
 function setLoginMessage(message, error = true) {
@@ -112,11 +112,18 @@ function setLoginMessage(message, error = true) {
 }
 
 function showLogin() {
+  document.body.setAttribute('data-studio-locked','');
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  $('#project-modal').hidden=true;
+  for(const id of ['user-email','security-email','security-uid','user-name','user-avatar']){
+    $('#'+id).textContent='';
+  }
   $('#login-screen').hidden = false;
   $('#app-shell').hidden = true;
 }
 
 function showApp() {
+  document.body.removeAttribute('data-studio-locked');
   $('#login-screen').hidden = true;
   $('#app-shell').hidden = false;
   $('#user-email').textContent = state.user.email || '';
@@ -127,13 +134,6 @@ function showApp() {
   $('#user-avatar').textContent = name.slice(0, 1).toUpperCase();
   populatePageSelect();
   navigate('dashboard');
-}
-
-async function verifyAdmin(user) {
-  const snap = await getDoc(doc(db, 'admins', user.uid));
-  if (!snap.exists()) return null;
-  const data = snap.data();
-  return data.active === true ? data : null;
 }
 
 $('#login-form').addEventListener('submit', async event => {
@@ -147,6 +147,7 @@ $('#login-form').addEventListener('submit', async event => {
   } catch (error) {
     setLoginMessage(friendlyAuthError(error));
   } finally {
+    $('#login-password').value = '';
     button.disabled = false;
     button.querySelector('span').textContent = 'Entrar no painel';
   }
@@ -155,15 +156,22 @@ $('#login-form').addEventListener('submit', async event => {
 $('#forgot-password').addEventListener('click', async () => {
   const email = $('#login-email').value.trim();
   if (!email) return setLoginMessage('Digite seu e-mail primeiro.');
+  const button=$('#forgot-password');
+  button.disabled=true;
   try {
     await sendPasswordResetEmail(auth, email);
-    setLoginMessage('E-mail de redefinição enviado.', false);
+    setLoginMessage('Se a conta estiver cadastrada, você receberá as instruções por e-mail.', false);
   } catch (error) {
-    setLoginMessage(friendlyAuthError(error));
+    setLoginMessage('Não foi possível concluir a solicitação. Tente novamente mais tarde.');
+  } finally {
+    button.disabled=false;
   }
 });
 
-$('#logout-button').addEventListener('click', () => signOut(auth));
+$('#logout-button').addEventListener('click', async () => {
+  try { await signOut(auth); }
+  catch { setLoginMessage('Painel bloqueado. Não foi possível confirmar o encerramento de todas as sessões.'); }
+});
 $('#reset-password').addEventListener('click', async () => {
   if (!state.user?.email) return;
   try {
@@ -174,27 +182,32 @@ $('#reset-password').addEventListener('click', async () => {
   }
 });
 
-onAuthStateChanged(auth, async user => {
-  if (!user) {
+let openedBy=null;
+onAuthStateChanged(auth, user => {
+  if (!user || auth.admin?.active!==true || auth.admin.id!==user.id) {
     state.user = null;
     state.admin = null;
     showLogin();
+    const messages={
+      checking:'Confirmando acesso…',
+      denied:'Acesso administrativo indisponível para esta conta.',
+      unverified:'Não foi possível confirmar a sessão. Entre novamente.',
+      unavailable:'Falha ao confirmar o acesso. Confira a conexão e recarregue a página.',
+      expired:'Sessão expirada. Entre novamente.'
+    };
+    setLoginMessage(messages[auth.status]||'',auth.status!=='checking');
     return;
   }
-  try {
-    const admin = await verifyAdmin(user);
-    if (!admin) {
-      await signOut(auth);
-      setLoginMessage('Esta conta não possui permissão administrativa.');
-      return;
-    }
-    state.user = user;
-    state.admin = admin;
-    showApp();
-  } catch (error) {
-    await signOut(auth).catch(() => {});
-    setLoginMessage('Não foi possível validar a permissão administrativa. Verifique as regras do Firestore.');
+  // Recria o documento antes de exibir o Studio para uma conta diferente.
+  if(openedBy && openedBy!==user.id){
+    location.reload();
+    return;
   }
+  openedBy=user.id;
+  state.user=user;
+  state.admin=auth.admin;
+  setLoginMessage('');
+  showApp();
 });
 
 function navigate(view) {
