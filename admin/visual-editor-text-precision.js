@@ -40,7 +40,7 @@ function projectManaged(el){return Boolean(el?.closest('.project-info__name,.pro
 function editableNode(node,docu,x,y){
  if(node?.nodeType!==3 || !node.nodeValue.trim())return null;
  const parent=node.parentElement;
- if(parent?.closest('.hero,.atlas-hero,.opening')){
+ if(parent?.closest('.hero,.atlas-hero,.opening,.svc-hero,.svc-frentes')){
   // O navegador pode apontar para o texto mais próximo mesmo clicando no fundo.
   const range=docu.createRange();
   range.selectNodeContents(node);
@@ -182,9 +182,19 @@ function teamTarget(d,p){
  if(!hit?.closest('#equipe'))return null;
  return hit.closest('button,[data-member]');
 }
+function serviceControl(d,p){
+ if(pageId()!=='servicos')return null;
+ return d.elementFromPoint(p.x,p.y)?.closest('.frentes-tabs button,.frentes-arrows button');
+}
 function onMove(e){
  if(!e.target.closest?.('#ve3-glass'))return;
  const d=frameDoc(),p=point(e);if(!d||!p)return;
+ const control=serviceControl(d,p);
+ if(control){
+  e.stopImmediatePropagation();
+  badge(control.matches('[aria-selected=true]')?'Editar nome da aba':'Trocar serviço',e);
+  return;
+ }
  const person=teamTarget(d,p);
  if(person){
   e.stopImmediatePropagation();
@@ -206,6 +216,13 @@ function onMove(e){
 function onClick(e){
  if(!e.target.closest?.('#ve3-glass'))return;
  const d=frameDoc(),p=point(e);if(!d||!p)return;
+ const control=serviceControl(d,p);
+ if(control){
+  e.preventDefault();e.stopImmediatePropagation();
+  if(control.matches('[aria-selected=true]'))openText(control.firstChild);
+  else control.click();
+  return;
+ }
  const person=teamTarget(d,p);
  if(person){
   e.preventDefault();e.stopImmediatePropagation();
