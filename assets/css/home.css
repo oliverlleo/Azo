@@ -72,6 +72,9 @@ a:focus-visible,button:focus-visible { outline:2px solid currentColor; outline-o
 .tour-frame.current {opacity:1; z-index:1}
 .tour-nav[hidden] {display:none}
 .tour-frame img {width:100%; height:100%; object-fit:cover; object-position:var(--focus)}
+@media (min-width:1050.01px) {
+  .tour-frame img:is([data-cms-source$="/hero-01.jpg"],[data-cms-source$="/hero-02.jpg"],[data-cms-source$="/hero-03.jpg"]) {object-position:100% 0%}
+}
 .hero__veil {
   z-index:1;
   background:linear-gradient(0deg,rgba(21,25,22,.76),rgba(26,27,21,.4) 30%,rgba(26,27,21,.02) 65%,transparent 80%);

@@ -9,6 +9,9 @@
 .quem-somos .opening {--top:111px;--photo:54%;position:relative;isolation:isolate;overflow:hidden;padding-top:var(--top);background:var(--ivory)}
 .group-photo {position:absolute;inset:var(--top) 0 0 auto;width:var(--photo);clip-path:polygon(17% 0,100% 0,100% 100%,0 100%);background:var(--paper-2)}
 .group-photo>img {object-fit:cover;width:100%;height:100%;object-position:50% 40%;display:block}
+@media (min-width:1050.01px) {
+  .group-photo>img {object-position:50% 40.37%}
+}
 .opening .tracing {position:absolute;inset:var(--top) 0 0 auto;width:var(--photo);pointer-events:none;z-index:0;transform-origin:bottom;opacity:.86}
 .tracing::before,.tracing::after {content:"";position:absolute;inset:0;background:var(--fine);clip-path:polygon(17% 0,calc(17% + 1px) 0,1px 100%,0 100%);transform:translateX(-16px)}
 .tracing::after {transform:translateX(-27px);opacity:.4}
