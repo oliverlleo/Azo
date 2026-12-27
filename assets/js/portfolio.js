@@ -253,7 +253,8 @@ function film(p,video) {
   }
   if(!video)return photos();
   tools.hidden=true;
-  source.poster=p.cover;
+  // Sem a capa horizontal como poster, a abertura aguarda o primeiro quadro do vídeo.
+  source.preload='auto';
   source.hidden=false;
   source.muted=true;
   source.setAttribute('aria-label','Vídeo de '+displayTitle(p));
