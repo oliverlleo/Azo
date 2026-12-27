@@ -59,11 +59,6 @@ function prepareHtml(html, pageId) {
   `;
   doc.head.appendChild(style);
 
-  // Baseia o CMS no ID original da página antes dos módulos do site carregarem.
-  const marker = doc.createElement('script');
-  marker.textContent = `document.documentElement.dataset.azoPreviewPage=${JSON.stringify(pageId)};`;
-  doc.head.appendChild(marker);
-
   return '<!doctype html>\n' + doc.documentElement.outerHTML;
 }
 
