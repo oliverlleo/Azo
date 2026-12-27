@@ -68,7 +68,7 @@ async function save(a){
   const ref=doc(db,'sitePages',a.page),before=await getDoc(ref);
   const items=before.exists()&&Array.isArray(before.data().items)?before.data().items:[];
   const value=a.reset?null:a.value,next=nextPositionItems(items,a.key,a.device,value);
-  await setDoc(ref,{page:a.page,items:next,updatedAt:serverTimestamp(),updatedBy:uid},{merge:true});
+  await setDoc(ref,{page:a.page,items:next,updatedAt:serverTimestamp(),updatedBy:uid},{expected:before.data()??null});
   const after=await getDoc(ref),stored=after.exists()&&Array.isArray(after.data().items)?after.data().items:[];
   const row=stored.find(i=>i.key===positionItemKey(a.key,a.device)&&i.type==='image-position');
   if(!after.exists()||(value===null?Boolean(row):!validPosition(row?.value)||row.value.some((n,i)=>n!==value[i])))throw Error('Não foi possível confirmar o enquadramento salvo.');

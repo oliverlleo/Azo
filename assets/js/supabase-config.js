@@ -1,6 +1,7 @@
 import { uploadMedia } from './image-upload.js';
-import { createStudioSession } from './studio-session.mjs';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { writePage } from './page-write.mjs';
+import { createStudioSession } from './studio-session.mjs?v=2';
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.121.0';
 
 const supabaseUrl = 'https://jjrsbbgnqfiezhokxbqz.supabase.co';
 const supabaseKey = 'sb_publishable_8LlV4bOH3d_axQBQLlHVkA_arQl6nu-';
@@ -92,7 +93,10 @@ async function getDocs(refCollection){
 }
 async function setDoc(refDoc,payload,options={}){
   const table=tableName(refDoc.collectionName);
-  const data={id:refDoc.id,...toDb(refDoc.collectionName,payload)};
+  const data={...toDb(refDoc.collectionName,payload),id:refDoc.id};
+  if(table==='site_pages' && Object.hasOwn(options,'expected')){
+    return writePage(supabase,refDoc.id,data,options.expected);
+  }
   if(options?.merge){
     const update={...data}; delete update.id;
     const {data:updated,error:updateError}=await supabase.from(table).update(update).eq('id',refDoc.id).select('id');
@@ -113,7 +117,12 @@ let currentUser=null, currentAdmin=null, status='checking';
 const auth={
   get currentUser(){return currentUser},
   get admin(){return currentAdmin},
-  get status(){return status}
+  get status(){return status},
+  cancelRecovery(){return studio.cancelRecovery()},
+  resetPassword(password){
+    if(!studio || status!=='recovery')throw Error('Solicite um novo link de recuperação.');
+    return studio.resetPassword(password);
+  }
 };
 function publish(user,admin=null,reason='signed-out'){
   currentUser=normalizeUser(user);

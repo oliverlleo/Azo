@@ -79,7 +79,7 @@ async function save(a){
   const admin=await getDoc(doc(db,'admins',uid));if(!admin.exists()||admin.data().active!==true)throw Error('Acesso administrativo necessário.');
   const ref=doc(db,'sitePages',a.page),before=await getDoc(ref),items=before.exists()&&Array.isArray(before.data().items)?before.data().items:[];
   const expected=normalizeHotspots(a.rows),next=nextHotspotItems(items,a.img,expected);
-  await setDoc(ref,{page:a.page,items:next,updatedAt:serverTimestamp(),updatedBy:uid},{merge:true});
+  await setDoc(ref,{page:a.page,items:next,updatedAt:serverTimestamp(),updatedBy:uid},{expected:before.data()??null});
   const after=await getDoc(ref),stored=after.exists()&&Array.isArray(after.data().items)?after.data().items:[];
   const actual=readHotspots(stored,a.img);
   if(!after.exists()||JSON.stringify(actual)!==JSON.stringify(expected)||(!expected.length&&stored.some(i=>i.key===HOTSPOT_KEY)))throw Error('Não foi possível confirmar a gravação.');

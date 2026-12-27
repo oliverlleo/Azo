@@ -1,4 +1,4 @@
-import { auth,db,doc,setDoc,serverTimestamp,supabase,supabaseConfig } from '../assets/js/firebase-config.js';
+import { auth,db,doc,getDoc,setDoc,serverTimestamp,supabase,supabaseConfig } from '../assets/js/firebase-config.js';
 import { uploadMedia } from '../assets/js/image-upload.js';
 import { requirePhotoAdmin } from '../assets/js/project-photo-store.js';
 import { TEAM_ID,GROUP_PHOTO,PORTRAITS,ownsPortrait,readTeam,teamItems } from '../assets/js/team-members.mjs';
@@ -33,9 +33,11 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 export async function saveTeam(original,proposed,upload) {
   const uid=await requirePhotoAdmin(auth.currentUser);
   const check=async()=>{
-    if(!same(await getTeam(),original))throw Error('A equipe foi alterada em outra sessão. Atualize a lista antes de salvar.');
+    const snap=await getDoc(doc(db,'sitePages',TEAM_ID));
+    if(!same(readTeam(snap.data()?.items),original))throw Error('A equipe foi alterada em outra sessão. Atualize a lista antes de salvar.');
+    return snap.data()??null;
   };
-  await check();
+  const expected=await check();
   const next=proposed.map(person=>({...person}));
   let added;
   let writing=false;
@@ -51,7 +53,7 @@ export async function saveTeam(original,proposed,upload) {
     }
     const items=teamItems(next);
     writing=true;
-    await setDoc(doc(db,'sitePages',TEAM_ID),{page:TEAM_ID,items,updatedBy:uid,updatedAt:serverTimestamp()});
+    await setDoc(doc(db,'sitePages',TEAM_ID),{page:TEAM_ID,items,updatedBy:uid,updatedAt:serverTimestamp()},{expected});
     const stored=await getTeam();
     if(!same(stored,readTeam(items)))throw Error('Confira se a alteração foi salva antes de tentar outra vez.');
     // Só a foto individual substituída ou removida pode ser excluída, após a confirmação.

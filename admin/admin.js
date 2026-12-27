@@ -2,7 +2,8 @@ import {removeProjectVideo} from './portfolio-save.js';
 import {initTeam} from './team.js';
 import {registerProject,completedImages} from './project-registration.mjs?v=20261126-resume';
 import {saveQueue,loadQueue,removeQueue,listQueues} from './project-registration-local.js?v=20261126-resume';
-import {prepareImageUpload} from '../assets/js/image-upload.js?v=20261126-resume';
+import {prepareImageUpload} from '../assets/js/image-upload.js';
+import {mergePageText} from '../assets/js/page-write.mjs';
 import {supabase,supabaseConfig} from '../assets/js/firebase-config.js';
 import {openCoverEditor,customCoverPhotos} from './project-cover-editor.js?v=20261226';
 import {readProjectPresentation} from '../assets/js/project-cover-store.js';
@@ -112,6 +113,11 @@ function setLoginMessage(message, error = true) {
 }
 
 function showLogin() {
+  const recovery=auth.status==='recovery';
+  $('#login-form').hidden=recovery;
+  $('#recovery-form').hidden=!recovery;
+  $('.login-copy').hidden=recovery;
+  if(!recovery && auth.status!=='checking')$('#recovery-form').reset();
   document.body.setAttribute('data-studio-locked','');
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
   $('#project-modal').hidden=true;
@@ -153,33 +159,52 @@ $('#login-form').addEventListener('submit', async event => {
   }
 });
 
-$('#forgot-password').addEventListener('click', async () => {
-  const email = $('#login-email').value.trim();
-  if (!email) return setLoginMessage('Digite seu e-mail primeiro.');
-  const button=$('#forgot-password');
-  button.disabled=true;
+async function requestRecovery(email,notify) {
+  const buttons=[$('#forgot-password'),$('#reset-password')];
+  if(buttons.some(button=>button.disabled))return;
+  buttons.forEach(button=>button.disabled=true);
   try {
     await sendPasswordResetEmail(auth, email);
-    setLoginMessage('Se a conta estiver cadastrada, você receberá as instruções por e-mail.', false);
-  } catch (error) {
-    setLoginMessage('Não foi possível concluir a solicitação. Tente novamente mais tarde.');
+    notify('Se a conta estiver cadastrada, você receberá as instruções por e-mail. Aguarde um minuto para solicitar novamente.',false);
+  } catch {
+    notify('Não foi possível concluir a solicitação. Tente novamente em um minuto.',true);
   } finally {
-    button.disabled=false;
+    setTimeout(()=>buttons.forEach(button=>button.disabled=false),60000);
+  }
+}
+
+$('#forgot-password').addEventListener('click', () => {
+  const field=$('#login-email');
+  if(field.reportValidity())requestRecovery(field.value.trim(),setLoginMessage);
+});
+$('#reset-password').addEventListener('click', () => {
+  if(state.user?.email)requestRecovery(state.user.email,(message,failed)=>toast(message,failed?'error':'success'));
+});
+$('#recovery-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  const form=event.currentTarget, submit=form.querySelector('[type=submit]');
+  if(submit.disabled)return;
+  if($('#new-password').value!==$('#repeat-password').value)return setLoginMessage('As senhas precisam ser iguais.');
+  submit.disabled=$('#cancel-recovery').disabled=true;
+  try {
+    await auth.resetPassword($('#new-password').value);
+    setLoginMessage('Senha alterada. Entre com sua nova senha.',false);
+  } catch(error){
+    setLoginMessage(error.message);
+  } finally {
+    form.reset();
+    submit.disabled=$('#cancel-recovery').disabled=false;
   }
 });
 
-$('#logout-button').addEventListener('click', async () => {
+async function leaveStudio() {
   try { await signOut(auth); }
   catch { setLoginMessage('Painel bloqueado. Não foi possível confirmar o encerramento de todas as sessões.'); }
-});
-$('#reset-password').addEventListener('click', async () => {
-  if (!state.user?.email) return;
-  try {
-    await sendPasswordResetEmail(auth, state.user.email);
-    toast('E-mail de redefinição de senha enviado.');
-  } catch (error) {
-    toast(friendlyAuthError(error), 'error');
-  }
+}
+$('#logout-button').addEventListener('click',leaveStudio);
+$('#cancel-recovery').addEventListener('click',async()=>{
+  try{await auth.cancelRecovery()}
+  catch{setLoginMessage('Não foi possível confirmar o encerramento da recuperação.')}
 });
 
 let openedBy=null;
@@ -293,6 +318,8 @@ function renderContentFields(items) {
 }
 
 async function loadContentEditor() {
+  const request=state.contentRequest=Symbol();
+  state.contentPage=null;
   const root = $('#content-fields');
   root.innerHTML = '<div class="loading-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>';
   const page = PAGES.find(item => item.id === state.currentPage) || PAGES[0];
@@ -302,13 +329,19 @@ async function loadContentEditor() {
       fetchPageDocument(page),
       getDoc(doc(db, 'sitePages', page.id))
     ]);
+    if(state.contentRequest!==request)return;
     const scanned = scanDocument(pageDoc).filter(item => item.type === 'text' || item.type === 'head');
     const saved = savedSnap.exists() && Array.isArray(savedSnap.data().items) ? savedSnap.data().items : [];
     const overrides = new Map(saved.map(item => [item.key, item]));
-    state.contentItems = scanned.map(item => ({ ...item, value: overrides.get(item.key)?.value ?? item.original }));
+    state.contentPage=page.id;
+    state.contentItems = scanned.map(item => {
+      const initial=overrides.get(item.key)?.value ?? item.original;
+      return {...item,initial,value:initial};
+    });
     renderContentFields(state.contentItems);
     setSync('Firebase conectado');
   } catch (error) {
+    if(state.contentRequest!==request)return;
     root.innerHTML = `<div class="empty-state">${escapeHtml(error.message || 'Falha ao carregar a página.')}</div>`;
     setSync('Falha ao carregar', true);
   }
@@ -317,23 +350,23 @@ async function loadContentEditor() {
 $('#save-content').addEventListener('click', async () => {
   const page = PAGES.find(item => item.id === state.currentPage) || PAGES[0];
   const button = $('#save-content');
+  if(button.disabled || state.contentPage!==page.id)return;
+  const fields=state.contentItems;
+  const submitted=fields.map(item=>({...item}));
   button.disabled = true;
   button.textContent = 'Salvando...';
   try {
     const refDoc = doc(db, 'sitePages', page.id);
     const existingSnap = await getDoc(refDoc);
     const existingItems = existingSnap.exists() && Array.isArray(existingSnap.data().items) ? existingSnap.data().items : [];
-    const editable = new Set(state.contentItems.map(item => item.key));
-    const preserved = existingItems.filter(item => !editable.has(item.key));
-    const changed = state.contentItems
-      .filter(item => item.value !== item.original)
-      .map(item => ({ key: item.key, type: item.type, value: item.value }));
+    const items=mergePageText(submitted,existingItems);
     await setDoc(refDoc, {
       page: page.id,
-      items: [...preserved, ...changed],
+      items,
       updatedAt: serverTimestamp(),
       updatedBy: state.user.uid
-    }, { merge: true });
+    }, { expected: existingSnap.data() ?? null });
+    fields.forEach((item,index)=>item.initial=submitted[index].value);
     $$('.content-card').forEach((card, index) => card.classList.toggle('changed', state.contentItems[index]?.value !== state.contentItems[index]?.original));
     if (page.id==='index') homeChanged();
     toast(`Conteúdo de ${page.label} salvo.`);
@@ -407,7 +440,7 @@ async function updateGallery(button) {
     const gallery=galleryState(state.assetManifest,state.assetOverrides,items);
     const path=button.closest('[data-asset]').dataset.asset;
     const next=editGallery(items,gallery,path,button.dataset.galleryAction);
-    await setDoc(target,{page:'index',items:next,updatedAt:serverTimestamp(),updatedBy:state.user.uid},{merge:true});
+    await setDoc(target,{page:'index',items:next,updatedAt:serverTimestamp(),updatedBy:state.user.uid},{expected:current.data()??null});
     state.home=galleryState(state.assetManifest,state.assetOverrides,next);
     homeChanged();
     renderAssets();

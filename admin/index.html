@@ -31,7 +31,10 @@
       "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js": "./supabase-firestore-shim.js",
       "https://www.gstatic.com/firebasejs/12.16.0/firebase-storage.js": "./supabase-storage-shim.js",
       "../assets/js/firebase-config.js": "../assets/js/firebase-config.js?v=20261124-photos",
-      "../assets/js/supabase-config.js": "../assets/js/supabase-config.js?v=session-1"
+      "../assets/js/supabase-config.js": "../assets/js/supabase-config.js?v=session-2",
+      "../assets/js/image-upload.js": "../assets/js/image-upload.js?v=2",
+      "./portfolio-save.js": "./portfolio-save.js?v=2",
+      "./team-store.js": "./team-store.js?v=2"
     }
   }
   </script>
@@ -50,8 +53,15 @@
         <label>Senha<input id="login-password" name="password" type="password" autocomplete="current-password" required></label>
         <button class="btn btn-primary" type="submit"><span>Entrar no painel</span><b>→</b></button>
         <button class="link-button" id="forgot-password" type="button">Esqueci minha senha</button>
-        <div class="form-message" id="login-message" role="status"></div>
       </form>
+      <form id="recovery-form" class="login-form" hidden>
+        <label>Nova senha<input id="new-password" type="password" minlength="12" autocomplete="new-password" aria-describedby="password-hint" required></label>
+        <small id="password-hint">Use pelo menos 12 caracteres. Ao salvar, as sessões da conta serão encerradas.</small>
+        <label>Confirme a nova senha<input id="repeat-password" type="password" minlength="12" autocomplete="new-password" required></label>
+        <button type="submit" class="btn btn-primary">Salvar nova senha</button>
+        <button type="button" class="link-button" id="cancel-recovery">Cancelar e sair</button>
+      </form>
+      <div class="form-message" id="login-message" role="status"></div>
     </section>
   </main>
 
@@ -229,10 +239,10 @@
   <input type="file" id="asset-file-input" accept="image/*" hidden>
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
   <script type="module" src="friendly-ui.js?v=20261223"></script>
-  <script type="module" src="admin.js?v=session-1"></script>
+  <script type="module" src="admin.js?v=session-2"></script>
   <script type="module" src="existing-projects.js?v=20261226"></script>
   <script type="module" src="portfolio-media.js?v=20261226"></script>
   <script type="module" src="project-order.js?v=20261226"></script>
-  <script type="module" src="visual-editor.js?v=session-1"></script>
+  <script type="module" src="visual-editor.js?v=session-2"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import { auth, db, doc, setDoc, deleteDoc, serverTimestamp, supabase, supabaseConfig } from '../assets/js/firebase-config.js';
+import { auth, db, doc, getDoc, setDoc, deleteDoc, serverTimestamp, supabase, supabaseConfig } from '../assets/js/firebase-config.js';
 import { requirePhotoAdmin } from '../assets/js/project-photo-store.js';
 import { uploadMedia } from '../assets/js/image-upload.js';
-import { BACKGROUND, mediaFolder, mediaItems, ownedPath, videoId } from '../assets/js/portfolio-media.mjs';
+import { BACKGROUND, readMedia, mediaFolder, mediaItems, ownedPath, videoId } from '../assets/js/portfolio-media.mjs';
 import { loadMedia } from '../assets/js/portfolio-media-store.js';
 
 const photos = {'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/avif':'avif'};
@@ -28,9 +28,11 @@ export async function saveMedia(id,original,draft,progress) {
   const uid = await requirePhotoAdmin(auth.currentUser);
   const uploaded = [], next = [];
   const check = async () => {
-    if (!same(await loadMedia(id),original)) throw Error('O conteúdo mudou em outra sessão. Feche e abra novamente para ver a versão atual.');
+    const snap=await getDoc(doc(db,'sitePages',id));
+    if (!same(readMedia(id,snap.data()?.items),original)) throw Error('O conteúdo mudou em outra sessão. Feche e abra novamente para ver a versão atual.');
+    return snap.data()??null;
   };
-  await check();
+  const expected=await check();
   let writing = false;
   try {
     let count = 0;
@@ -51,7 +53,7 @@ export async function saveMedia(id,original,draft,progress) {
     progress('Salvando alterações…');
     if (uploaded.length) await check();
     writing = true;
-    await setDoc(doc(db,'sitePages',id),{page:id,items,updatedBy:uid,updatedAt:serverTimestamp()});
+    await setDoc(doc(db,'sitePages',id),{page:id,items,updatedBy:uid,updatedAt:serverTimestamp()},{expected});
     if (!same(await loadMedia(id),next)) throw Error('Não foi possível confirmar a alteração. Reabra para conferir.');
   } catch(error) {
     // Se a conexão cair durante a gravação, o novo arquivo já pode estar publicado.

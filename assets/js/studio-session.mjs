@@ -1,8 +1,10 @@
 // Controle de apresentação do Studio. A autorização de cada operação continua no banco.
 export function createStudioSession(client, publish, {timeout=12000}={}) {
   let generation=0, allowedId=null, candidate=null, expiryTimer, closed=false;
-  let lastCheck=0;
+  let lastCheck=0, recoveryId=null;
+  let recoveryReady=false, saving=false;
   const cancel=()=>{
+    recoveryReady=false;
     clearTimeout(expiryTimer);
     return ++generation;
   };
@@ -32,6 +34,11 @@ export function createStudioSession(client, publish, {timeout=12000}={}) {
     }
     if(expiresAt<=Date.now()){
       lock('expired');
+      return;
+    }
+    if(recoveryId===id){
+      recoveryReady=true;
+      publish(null,null,'recovery');
       return;
     }
     allowedId=id;
@@ -81,7 +88,16 @@ export function createStudioSession(client, publish, {timeout=12000}={}) {
   }
 
   function event(type,session) {
-    if(type==='SIGNED_OUT')return lock('signed-out');
+    if(type==='SIGNED_OUT'){
+      recoveryId=null;
+      return lock('signed-out');
+    }
+    if(type==='PASSWORD_RECOVERY' && session?.user?.id){
+      recoveryId=session.user.id;
+      allowedId=null;
+      closed=false;
+    }
+    if(session?.user?.id!==recoveryId)recoveryId=null;
     return check(session);
   }
 
@@ -90,18 +106,45 @@ export function createStudioSession(client, publish, {timeout=12000}={}) {
     if(force || Date.now()-lastCheck>=60000)return check(candidate);
   }
 
-  async function logout() {
+  async function logout(scope='global') {
     closed=true;
+    recoveryId=null;
     lock('signed-out');
     try {
-      const {error}=await client.auth.signOut({scope:'global'});
+      const {error}=await client.auth.signOut({scope});
       if(error)throw error;
     } catch {
+      if(scope==='local')throw Error('Não foi possível confirmar o encerramento da recuperação.');
       // Manter o painel fechado mesmo se o provedor não confirmar a saída global.
       await client.auth.signOut({scope:'local'}).catch(()=>{});
       throw new Error('Saída global não confirmada. Confira a conexão e encerre as outras sessões.');
     }
   }
+  async function resetPassword(password) {
+    const id=recoveryId;
+    if(!id || !recoveryReady || saving || candidate?.user.id!==id || closed)throw Error('Sessão de recuperação encerrada.');
+    if(typeof password!=='string' || password.length<12)throw Error('Use pelo menos 12 caracteres.');
+    const ticket=generation;
+    saving=true;
+    try{
+      const {data,error}=await client.auth.getUser();
+      if(error || data?.user?.id!==id || recoveryId!==id || ticket!==generation || candidate.expires_at*1000<=Date.now()){
+        throw Error();
+      }
+      const result=await client.auth.updateUser({password});
+      if(result.error)throw result.error;
+    }catch{
+      throw Error('Não foi possível atualizar a senha. Confira a validade do link e escolha uma nova senha.');
+    }finally{
+      saving=false;
+    }
+    try {await logout()}
+    catch {throw Error('Senha alterada. Não foi possível confirmar o encerramento das outras sessões.')}
+  }
+
   // Após uma saída explícita, só a iniciativa de entrar reabre esta aba.
-  return {restore,event,revalidate,logout,beginLogin(){closed=false}};
+  return {restore,event,revalidate,logout,resetPassword,cancelRecovery(){
+    if(!recoveryReady || saving)throw Error('Recuperação indisponível.');
+    return logout('local');
+  },beginLogin(){closed=false;recoveryId=null}};
 }
