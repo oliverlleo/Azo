@@ -77,7 +77,7 @@
       || links.find(el => !el.dataset.obraMenu && /(?:^|\/)contato(?:\.html|\/)?(?:[?#]|$)/i.test((el.getAttribute('href') || '').trim()));
     if (!ctaLink) {
       const staticLinks = links.filter(el => !el.dataset.obraMenu);
-      if (staticLinks.length >= 5) ctaLink = staticLinks[4];
+      if (staticLinks.length >= 6) ctaLink = staticLinks[5];
     }
     if (ctaLink) ctaLink.dataset.azoMobileCta = '1';
 
@@ -88,7 +88,7 @@
       link.classList.toggle('mobile-nav__cta', isCta);
 
       if (isCta) {
-        link.style.setProperty('--mnav-delay', '240ms');
+        link.style.setProperty('--mnav-delay', '285ms');
         link.classList.remove('active');
         continue;
       }

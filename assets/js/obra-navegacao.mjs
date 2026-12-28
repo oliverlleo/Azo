@@ -1,6 +1,7 @@
 // As obras usam a mesma marcação no site estático e na renderização no servidor.
 export function siteNav(site, extraMenu = '') {
-  const links = `<a href="${site('servicos.html')}">Serviços</a>
+  const links = `<a href="${site('index.html')}">Início</a>
+      <a href="${site('servicos.html')}">Serviços</a>
       <a href="${site('projetos.html')}">Projetos</a>
       <a href="${site('index.html#metodo')}">Como trabalhamos</a>
       <a href="${site('sobre.html')}">Sobre</a>`;
