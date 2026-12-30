@@ -60,7 +60,7 @@ export async function openCoverEditor({kind,id,title,photos,setting,fallback,ord
    <p class="eyebrow">Portfólio e capa</p>
    <h2 id="azo-cover-title"></h2>
    <div class="azo-cover-fields azo-cover-category">
-    <label>Categoria do portfólio<select name="section"><option value="exteriores">Exteriores</option><option value="interiores">Interiores</option></select></label>
+    <label>Categoria do portfólio<select name="section"><option value="exteriores">Arquitetônico</option><option value="interiores">Interiores</option></select></label>
    </div>
    <div class="azo-cover-crop">
     <div class="azo-cover-fields">
