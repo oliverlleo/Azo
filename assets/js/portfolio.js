@@ -370,7 +370,7 @@ async function detail(groups) {
       if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&history.length>1){e.preventDefault();history.back()}
     };
   }
-  $('#kind').textContent=p.category || p.section;
+  $('#kind').textContent=p.category || (p.section==='interiores'?'Interiores':'Arquitetônico');
   title($('h1'),p);
   $('.story').textContent=p.description;
   $('.story').hidden=!p.description;

@@ -790,7 +790,7 @@ function renderProjects() {
     const setting=customCovers.get(coverId('custom',project.id));
     const cover=chooseCover(setting?.cover,customCoverPhotos(project),project.coverUrl||project.images?.[0]?.url).url;
     const placement=portfolioDetails(setting,project.order);
-    const portfolioLabel=placement.section==='interiores'?'Interiores':'Exteriores';
+    const portfolioLabel=placement.section==='interiores'?'Interiores':'Arquitetônico';
     return `<article class="project-row">
       <div class="project-thumb">${cover ? `<img src="${escapeHtml(cover)}" alt="">` : ''}</div>
       <div class="project-meta"><h3>${escapeHtml(project.title || 'Sem título')}</h3><p>${escapeHtml(project.category || 'Projeto')} · ${project.images?.length || 0} imagem(ns)</p><div class="chips"><span class="status ${project.published === false ? 'off' : 'ok'}">${project.published === false ? 'Rascunho' : 'Publicado'}</span><span class="chip">${portfolioLabel}</span>${project.pendingRegistration?'<span class="chip">Cadastro pendente</span>':''}</div></div>

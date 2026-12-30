@@ -66,7 +66,7 @@ function render() {
   if (!root) return;
   root.innerHTML = data.map(project => {
     const placement=portfolioDetails(coverContext?.covers.get(coverId('builtin',project.builtinKey)),project.order);
-    const portfolioLabel=placement.section==='interiores'?'Interiores':'Exteriores';
+    const portfolioLabel=placement.section==='interiores'?'Interiores':'Arquitetônico';
     return `
     <article class="project-row">
       <div class="project-thumb"><img src="${escapeHtml(project.displayCover||`../assets/images/projects/${project.builtinKey.toLowerCase()}-1.webp`)}" alt="${escapeHtml(project.title)}"></div>
